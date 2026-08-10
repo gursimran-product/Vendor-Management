@@ -1,0 +1,15 @@
+[data-theme="editorial"] {
+  --bg: #f7f3ec;
+  --surface: #ffffff;
+  --text: #17130f;
+  --accent: #e63a2e;
+  --accent-ink: #c22a20;
+  --accent-tint: #fdeae8;
+  --success: #1f6e43;
+  --dark-surface: #17130f;
+  --hairline: rgb(23 19 15 / 0.12);
+  --radius: 12px;
+  --radius-pill: 999px;
+  --font-display: var(--font-playfair-display), serif;
+  --font-body: var(--font-work-sans), sans-serif;
+}

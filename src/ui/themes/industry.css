@@ -1,0 +1,14 @@
+[data-theme="industry"] {
+  --bg: #f2f2f3;
+  --surface: #e9e9ea;
+  --text: #1d1f20;
+  --accent: #5980a6;
+  --accent-ink: #416180;
+  --accent-deep: #2c455d;
+  --accent-tint: #eef6ff;
+  --alert: #2b2b2d;
+  --hairline: rgb(29 31 32 / 0.16);
+  --radius: 0px;
+  --font-display: var(--font-barlow-condensed), sans-serif;
+  --font-body: var(--font-barlow), sans-serif;
+}
