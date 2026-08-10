@@ -58,3 +58,15 @@ export const vendorCategoryEnum = pgEnum("vendor_category", [
 // automatic one. Retired at U-16 in favour of 'staff'; historic rows
 // keep the value.
 export const auditActorTypeEnum = pgEnum("audit_actor_type", ["user", "staff", "system", "demo_control"]);
+
+// ARCHITECTURE.md §8.1 bucket layout — matches Supabase Storage bucket
+// ids exactly, so a row's `bucket` value is usable directly as the
+// storage API's bucket argument with no translation table.
+export const uploadBucketEnum = pgEnum("upload_bucket", ["documents", "portfolio", "evidence"]);
+
+// T-0.12's own two-call lifecycle (FR-DOC-001): 'pending' from
+// uploads.intent, 'completed' once uploads.complete attaches it. The
+// fuller scan_status state machine (pending/clean/infected) is T-1.6's
+// build, not this task's — see IMPLEMENTATION_PLAN.md T-0.12 vs T-1.6
+// Build lines.
+export const uploadStatusEnum = pgEnum("upload_status", ["pending", "completed"]);

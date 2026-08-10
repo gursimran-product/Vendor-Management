@@ -22,10 +22,12 @@
     "check:trpc-error-mapping": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-trpc-error-mapping.mjs",
     "check:rbac-matrices": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-rbac-matrices.mjs",
     "check:last-owner": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-last-owner.mjs",
-    "check:audit-log": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-audit-log.mjs"
+    "check:audit-log": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-audit-log.mjs",
+    "check:storage": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-storage.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
+    "@supabase/supabase-js": "^2.112.2",
     "@trpc/client": "^11.13.0",
     "@trpc/server": "^11.13.0",
     "drizzle-orm": "^0.45.2",

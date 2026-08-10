@@ -2,6 +2,7 @@ import { router } from "../trpc";
 import { clientEnv } from "@/env";
 import { authRouter } from "./marketplace";
 import { demoRouter } from "./demo";
+import { uploadsRouter } from "./uploads";
 
 // FR-ADM-001 AC-D1 / ARCHITECTURE.md §17.0: Demo Control's router must
 // be entirely absent from a production build, not merely unreachable —
@@ -10,6 +11,7 @@ import { demoRouter } from "./demo";
 // flag is unset.
 export const appRouter = router({
   auth: authRouter,
+  uploads: uploadsRouter,
   ...(clientEnv.NEXT_PUBLIC_DEMO_CONTROL === "1" ? { demo: demoRouter } : {}),
 });
 

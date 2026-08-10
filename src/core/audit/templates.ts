@@ -15,6 +15,10 @@ export const AUDIT_TEMPLATES = {
   "auth.signin_failed": (ctx: { email: string }) => `Failed sign-in attempt for ${ctx.email}`,
   "auth.account_type_collision": (ctx: { email: string; attemptedRole: string; existingRole: string }) =>
     `${ctx.email} attempted to sign up as a ${ctx.attemptedRole} but is already registered as a ${ctx.existingRole}`,
+  // NFR-PRIV-003 / ARCHITECTURE.md §8.2 layer 3: the signing-layer
+  // refusal itself is a security event, not just a thrown error.
+  "security.signing_denied": (ctx: { bucket: string; accountType: string; storageKey: string }) =>
+    `Refused to sign a ${ctx.bucket} URL for a ${ctx.accountType} actor (key: ${ctx.storageKey})`,
 } satisfies Record<string, (ctx: never) => string>;
 
 export function composeSummary<T extends AuditEventType>(
