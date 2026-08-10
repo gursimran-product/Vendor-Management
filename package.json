@@ -19,7 +19,9 @@
     "auth:verify:http": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-auth-http.mjs",
     "check:trpc-policies": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-trpc-policies.mjs",
     "check:trpc-demo-isolation": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-trpc-demo-isolation.mjs",
-    "check:trpc-error-mapping": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-trpc-error-mapping.mjs"
+    "check:trpc-error-mapping": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-trpc-error-mapping.mjs",
+    "check:rbac-matrices": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-rbac-matrices.mjs",
+    "check:last-owner": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-last-owner.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
