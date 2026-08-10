@@ -1,0 +1,54 @@
+import { pgEnum } from "drizzle-orm/pg-core";
+
+// Every value here must match ERD.md §2 exactly — a value in code but not
+// in the ERD (or vice versa) is a defect (ERD.md §11.3 check 4).
+
+export const companyAccountTypeEnum = pgEnum("company_account_type", ["vendor", "buyer"]);
+
+export const companyStatusEnum = pgEnum("company_status", ["active", "deactivated"]);
+
+export const userStatusEnum = pgEnum("user_status", ["invited", "active", "suspended"]);
+
+export const staffUserStatusEnum = pgEnum("staff_user_status", ["invited", "active", "disabled"]);
+
+// One shared enum for vendor (5) and buyer (3 of the same 5) company
+// roles — ERD.md §2.5. Which subset an account_type may use is an RBAC
+// concern (T-0.8), not a schema concern.
+export const companyRoleEnum = pgEnum("company_role", [
+  "owner",
+  "admin",
+  "merchandiser",
+  "finance",
+  "viewer",
+]);
+
+// Platform staff roles — schema exists per ERD.md §2.5, but no row is ever
+// created in v3.0 (Demo Control stands in for the admin console; see
+// Docs/CLAUDE.md's v3.0 scope box). Restored at U-16.
+export const staffRoleEnum = pgEnum("staff_role", [
+  "super_admin",
+  "verification_reviewer",
+  "dispute_mediator",
+  "read_only",
+]);
+
+// The 16-category taxonomy — ERD.md §2.1. Shared by vendor "business
+// domain" selection and buyer "what are you sourcing" chips.
+export const vendorCategoryEnum = pgEnum("vendor_category", [
+  "full_package",
+  "cmt_jobwork",
+  "fabric_mill",
+  "printing_dyeing",
+  "trims_packaging",
+  "design_odm",
+  "exporter",
+  "ladies_apparel",
+  "menswear",
+  "kidswear",
+  "ethnicwear",
+  "sportswear",
+  "winterwear",
+  "leather_goods",
+  "home_textiles",
+  "industrial_safety",
+]);
