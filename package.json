@@ -14,11 +14,15 @@
     "db:status": "supabase status",
     "db:generate": "drizzle-kit generate",
     "db:reset": "supabase db reset",
-    "db:verify": "node scripts/verify-identity-migration.mjs"
+    "db:verify": "node scripts/verify-identity-migration.mjs",
+    "auth:verify:units": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-auth-units.mjs",
+    "auth:verify:http": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-auth-http.mjs"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.0.2",
     "drizzle-orm": "^0.45.2",
     "next": "15.5.23",
+    "next-auth": "5.0.0-beta.32",
     "postgres": "^3.4.9",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -35,6 +39,7 @@
     "eslint-config-next": "15.5.23",
     "supabase": "^2.113.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.11",
     "typescript": "^5"
   }
 }
