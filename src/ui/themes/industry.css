@@ -9,6 +9,32 @@
   --alert: #2b2b2d;
   --hairline: rgb(29 31 32 / 0.16);
   --radius: 0px;
+
+  /* Status-tone support (ERD.md §2.7): "--accent-tint bg / --accent-deep
+     text", "outlined --accent-ink", "--alert bg / inverse text",
+     "#f5f5f8 bg / muted text". --neutral-bg (#f5f5f8) is the one literal
+     the ERD gives; --muted-text/--inverse-text fill in tones it
+     describes only qualitatively — verified against WCAG AA via
+     scripts/check-contrast.mjs. Solid colours throughout, not
+     alpha-blended: that script parses opaque RGB only, and alpha would
+     make it silently check the wrong (un-composited) colour. */
+  --neutral-bg: #f5f5f8;
+  --muted-text: #59595b;
+  --inverse-text: #f2f2f3;
+
+  /* StatusChip (src/ui/primitives/StatusChip.tsx) reads only these
+     four generic pairs — never the raw tokens above directly. That
+     indirection is what lets one component render both themes'
+     genuinely different tone treatments with zero theme branching. */
+  --tone-positive-bg: var(--accent-tint);
+  --tone-positive-text: var(--accent-deep);
+  --tone-progress-bg: transparent;
+  --tone-progress-text: var(--accent-ink);
+  --tone-progress-border: var(--accent-ink);
+  --tone-attention-bg: var(--alert);
+  --tone-attention-text: var(--inverse-text);
+  --tone-neutral-bg: var(--neutral-bg);
+  --tone-neutral-text: var(--muted-text);
   --font-display: var(--font-barlow-condensed), sans-serif;
   --font-body: var(--font-barlow), sans-serif;
 }

@@ -64,6 +64,12 @@ const pairs = [
   ["editorial", editorial, "accent-ink", "bg", 4.5, "accent-ink text/links on page background"],
   ["editorial", editorial, "success", "surface", 4.5, "positive status text (ERD §2.7) on surface"],
   ["editorial", editorial, "surface", "accent", 3.0, "button label on accent background (large/UI text)"],
+  // T-0.9 status-tone chip tokens (ERD §2.7), added alongside StatusChip.
+  ["industry", industry, "muted-text", "neutral-bg", 4.5, "neutral status chip text"],
+  ["industry", industry, "inverse-text", "alert", 4.5, "attention status chip text"],
+  ["editorial", editorial, "neutral-chip-text", "neutral-chip-bg", 4.5, "progress status chip text"],
+  ["editorial", editorial, "dark-chip-text", "dark-surface", 4.5, "attention status chip text"],
+  ["editorial", editorial, "muted-chip-text", "muted-chip-bg", 4.5, "neutral status chip text"],
 ];
 
 let failed = false;

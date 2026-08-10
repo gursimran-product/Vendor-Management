@@ -10,6 +10,36 @@
   --hairline: rgb(23 19 15 / 0.12);
   --radius: 12px;
   --radius-pill: 999px;
+
+  /* Status-tone support (ERD.md §2.7). "positive" cites --success
+     directly (already defined above). The other three are reasonable
+     values for tones the ERD describes qualitatively ("neutral chip",
+     "dark chip", "muted chip") without hex codes — verified against
+     WCAG AA via scripts/check-contrast.mjs. */
+  --neutral-chip-bg: #ffffff;
+  --neutral-chip-text: #17130f;
+  --dark-chip-text: #f7f3ec;
+  /* Solid colours, not alpha-blended — scripts/check-contrast.mjs parses
+     opaque RGB only, and an alpha value would make it silently check
+     the wrong (un-composited) colour. */
+  --muted-chip-bg: #eae6df;
+  --muted-chip-text: #55504a;
+
+  /* StatusChip (src/ui/primitives/StatusChip.tsx) reads only these
+     four generic pairs — never the raw tokens above directly. Same
+     indirection as industry.css: one component, zero theme branching,
+     genuinely different rendering per theme (editorial's "progress"
+     tone is a bordered neutral chip, not industry's outlined text). */
+  --tone-positive-bg: transparent;
+  --tone-positive-text: var(--success);
+  --tone-progress-bg: var(--neutral-chip-bg);
+  --tone-progress-text: var(--neutral-chip-text);
+  --tone-progress-border: var(--hairline);
+  --tone-attention-bg: var(--dark-surface);
+  --tone-attention-text: var(--dark-chip-text);
+  --tone-neutral-bg: var(--muted-chip-bg);
+  --tone-neutral-text: var(--muted-chip-text);
+
   --font-display: var(--font-playfair-display), serif;
   --font-body: var(--font-work-sans), sans-serif;
 }
