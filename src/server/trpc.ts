@@ -81,10 +81,11 @@ export function throwDomainError(
   code: DomainErrorCode,
   message: string,
   fieldErrors?: { path: string; message: string }[],
+  meta?: Record<string, unknown>,
 ): never {
   throw new TRPCError({
     code: DOMAIN_TO_TRPC_CODE[code],
-    cause: new DomainError(code, message, fieldErrors),
+    cause: new DomainError(code, message, fieldErrors, meta),
   });
 }
 

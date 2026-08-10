@@ -46,8 +46,9 @@ export const uploadsRouter = router({
   // Files: src/integrations/storage/*, per IMPLEMENTATION_PLAN.md T-0.12.
   // manageStatutoryDocuments is the vendor action that owns document
   // upload (src/auth/matrices.ts VENDOR_MATRIX).
+  // ERD-CROSSCUTTING.md §6.3: `uploads.intent` — 20/h/company.
   intentDocument: procedure
-    .meta({ policy: "vendor:manageStatutoryDocuments" })
+    .meta({ policy: "vendor:manageStatutoryDocuments", rateLimit: { limit: 20, windowMs: 3_600_000, subject: "company" } })
     .input(intentInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.companyId || !ctx.userId) throwDomainError("FORBIDDEN", "No company context.");
@@ -55,7 +56,7 @@ export const uploadsRouter = router({
     }),
 
   intentPortfolio: procedure
-    .meta({ policy: "vendor:editPortfolio" })
+    .meta({ policy: "vendor:editPortfolio", rateLimit: { limit: 20, windowMs: 3_600_000, subject: "company" } })
     .input(intentInput)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.companyId || !ctx.userId) throwDomainError("FORBIDDEN", "No company context.");

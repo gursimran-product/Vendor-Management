@@ -18,7 +18,13 @@ function handler(req: Request) {
     responseMeta({ errors }) {
       const [first] = errors;
       if (first?.cause instanceof DomainError) {
-        return { status: DOMAIN_ERROR_HTTP_STATUS[first.cause.code] };
+        const status = DOMAIN_ERROR_HTTP_STATUS[first.cause.code];
+        // NFR-SEC-012: every RATE_LIMITED response carries Retry-After.
+        const retryAfterSeconds = first.cause.meta?.retryAfterSeconds;
+        if (first.cause.code === "RATE_LIMITED" && typeof retryAfterSeconds === "number") {
+          return { status, headers: { "Retry-After": String(retryAfterSeconds) } };
+        }
+        return { status };
       }
       return {};
     },

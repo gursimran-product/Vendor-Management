@@ -35,11 +35,17 @@ export interface FieldError {
 export class DomainError extends Error {
   readonly code: DomainErrorCode;
   readonly fieldErrors?: FieldError[];
+  // Small extensibility escape hatch — currently used only to carry
+  // RATE_LIMITED's retryAfterSeconds out to the HTTP layer (the route
+  // handler's responseMeta reads it to set the Retry-After header,
+  // since tRPC's errorFormatter shape has no dedicated slot for it).
+  readonly meta?: Record<string, unknown>;
 
-  constructor(code: DomainErrorCode, message: string, fieldErrors?: FieldError[]) {
+  constructor(code: DomainErrorCode, message: string, fieldErrors?: FieldError[], meta?: Record<string, unknown>) {
     super(message);
     this.name = "DomainError";
     this.code = code;
     this.fieldErrors = fieldErrors;
+    this.meta = meta;
   }
 }
