@@ -19,6 +19,7 @@ const eslintConfig = [
       "build/**",
       "next-env.d.ts",
       "Docs/**",
+      "supabase/.temp/**",
     ],
   },
   // Boundary rule (ARCHITECTURE.md §4): src/core is pure domain logic —
