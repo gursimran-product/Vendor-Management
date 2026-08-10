@@ -1,13 +1,30 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
+import { writeAudit } from "@/db/audit";
 import { users, companies, oauthAccounts } from "@/db/schema";
 import { serverEnv, clientEnv } from "@/env";
 import { hashPassword, verifyPassword, verifyAgainstDummyHash } from "./password";
 import { INTENDED_ROLE_COOKIE, verifyIntendedRole, type IntendedRole } from "./role-fork";
+
+// FR-AUTH-012: "every authentication attempt — success and failure —
+// writes an audit entry capturing actor, IP, coarse geolocation, user
+// agent, and method." IP and user agent are captured below; coarse
+// geolocation (city/country from IP) needs a geo-IP service or
+// database this project doesn't have wired yet — ARCHITECTURE.md's
+// zero-recurring-cost constraint makes that a real decision, not an
+// oversight, so it's flagged here rather than silently included as a
+// hardcoded placeholder. Revisit when T-1.1 builds the real sign-in UI.
+async function requestMetadata(): Promise<{ ip: string | null; userAgent: string | null }> {
+  const h = await headers();
+  return {
+    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+    userAgent: h.get("user-agent"),
+  };
+}
 
 // __Host- requires Secure + no Domain attribute, which in turn requires
 // HTTPS — not available on plain http://localhost. Falls back to an
@@ -58,6 +75,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const intendedRole = raw?.intendedRole === "vendor" || raw?.intendedRole === "buyer" ? raw.intendedRole : null;
         if (!email || !password || !intendedRole) return null;
 
+        // FR-AUTH-012 AC-2: a signin_failed entry "contains no password
+        // material" — never pass `password` itself into metadata below,
+        // only ever the email.
+        const failedSignin = async () => {
+          const { ip, userAgent } = await requestMetadata();
+          await writeAudit({
+            actorType: "user",
+            actorId: null,
+            actorLabel: email,
+            eventType: "auth.signin_failed",
+            context: { email },
+            metadata: { ip, userAgent },
+          });
+        };
+
         const user = await findUserByEmail(email);
 
         // NFR-SEC-006 / FR-AUTH-005 AC-2: existing vs. non-existent
@@ -65,13 +97,35 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // do a verify of comparable cost either way.
         if (!user || !user.passwordHash) {
           await verifyAgainstDummyHash(password);
+          await failedSignin();
           return null;
         }
 
         const valid = await verifyPassword(user.passwordHash, password);
-        if (!valid) return null;
-        if (user.status === "suspended") return null;
-        if (await accountTypeCollision(user.companyId, intendedRole)) return null;
+        if (!valid) {
+          await failedSignin();
+          return null;
+        }
+        if (user.status === "suspended") {
+          await failedSignin();
+          return null;
+        }
+        if (await accountTypeCollision(user.companyId, intendedRole)) {
+          await failedSignin();
+          return null;
+        }
+
+        const { ip, userAgent } = await requestMetadata();
+        await writeAudit({
+          actorType: "user",
+          actorId: user.id,
+          actorLabel: user.fullName,
+          eventType: "auth.signin",
+          context: { actorLabel: user.fullName, method: "credentials" },
+          subjectType: "user",
+          subjectId: user.id,
+          metadata: { ip, userAgent },
+        });
 
         return {
           id: user.id,
@@ -102,11 +156,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const email = user.email.trim().toLowerCase();
       const existing = await findUserByEmail(email);
 
+      const { ip, userAgent } = await requestMetadata();
+
       if (existing) {
         if (await accountTypeCollision(existing.companyId, intendedRole)) {
-          // FR-AUTH-005 AC-3: collision audit entry. audit_entries
-          // doesn't exist until T-0.11 — deferred, tracked there rather
-          // than hand-rolling a throwaway table here.
+          // FR-AUTH-005 AC-3: collision audit entry.
+          await writeAudit({
+            actorType: "user",
+            actorId: existing.id,
+            actorLabel: email,
+            eventType: "auth.account_type_collision",
+            context: {
+              email,
+              attemptedRole: intendedRole,
+              existingRole: intendedRole === "vendor" ? "buyer" : "vendor",
+            },
+            subjectType: "user",
+            subjectId: existing.id,
+            metadata: { ip, userAgent },
+          });
           return false;
         }
         await db
@@ -114,6 +182,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           .values({ userId: existing.id, provider: "google", providerAccountId: account.providerAccountId })
           .onConflictDoNothing();
         user.id = existing.id;
+        await writeAudit({
+          actorType: "user",
+          actorId: existing.id,
+          actorLabel: existing.fullName,
+          eventType: "auth.signin",
+          context: { actorLabel: existing.fullName, method: "google" },
+          subjectType: "user",
+          subjectId: existing.id,
+          metadata: { ip, userAgent },
+        });
         return true;
       }
 
@@ -134,6 +212,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         providerAccountId: account.providerAccountId,
       });
       user.id = created.id;
+      await writeAudit({
+        actorType: "user",
+        actorId: created.id,
+        actorLabel: created.fullName,
+        eventType: "auth.signin",
+        context: { actorLabel: created.fullName, method: "google (first sign-up)" },
+        subjectType: "user",
+        subjectId: created.id,
+        metadata: { ip, userAgent },
+      });
       return true;
     },
 

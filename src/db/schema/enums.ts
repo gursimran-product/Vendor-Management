@@ -52,3 +52,9 @@ export const vendorCategoryEnum = pgEnum("vendor_category", [
   "home_textiles",
   "industrial_safety",
 ]);
+
+// ERD.md §2.6: 'demo_control' is deliberately distinct from 'system' —
+// an operator's decision on Demo Control must never read back as an
+// automatic one. Retired at U-16 in favour of 'staff'; historic rows
+// keep the value.
+export const auditActorTypeEnum = pgEnum("audit_actor_type", ["user", "staff", "system", "demo_control"]);
