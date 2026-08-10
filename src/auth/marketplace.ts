@@ -29,6 +29,11 @@ async function accountTypeCollision(companyId: string | null, intendedRole: Inte
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
+  // Without this, Auth.js can't derive a request host during Next.js's
+  // build-time route analysis (no real request exists yet) and throws
+  // deep in its internals. Safe here: Vercel/Next.js already terminate
+  // TLS and set X-Forwarded-Host correctly upstream of the app.
+  trustHost: true,
   cookies: {
     sessionToken: {
       name: sessionCookieName,

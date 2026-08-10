@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -16,16 +16,22 @@
     "db:reset": "supabase db reset",
     "db:verify": "node scripts/verify-identity-migration.mjs",
     "auth:verify:units": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-auth-units.mjs",
-    "auth:verify:http": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-auth-http.mjs"
+    "auth:verify:http": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-auth-http.mjs",
+    "check:trpc-policies": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-trpc-policies.mjs",
+    "check:trpc-demo-isolation": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-trpc-demo-isolation.mjs",
+    "check:trpc-error-mapping": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-trpc-error-mapping.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
+    "@trpc/client": "^11.13.0",
+    "@trpc/server": "^11.13.0",
     "drizzle-orm": "^0.45.2",
     "next": "15.5.23",
     "next-auth": "5.0.0-beta.32",
     "postgres": "^3.4.9",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "superjson": "^2.2.6",
     "zod": "^4.4.3"
   },
   "devDependencies": {
