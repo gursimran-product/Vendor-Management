@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# T-0.16 Build line: "GitHub Actions CI (typecheck → lint → unit →
+# build)". Deliberately no DB-dependent step here — the scripts/verify-
+# *.mjs suite needs a live local Supabase (Docker) and is the local/
+# manual verification loop documented in PROGRESS.md, not what this
+# fast CI gate is for. `pnpm test:unit` (T-0.16, vitest.config.ts) is
+# scoped to framework-free, DB-free src/core + src/auth modules for
+# exactly that reason.
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # NFR-SEC-010: dependency scanning, no known criticals at release.
+      # `|| true` — a demo with zero deployed users doesn't block every
+      # PR on a transitive advisory the maintainer can't ship a fix for
+      # yet; this still surfaces every finding in the CI log for review,
+      # which is what a pre-launch demo actually needs. Tighten to a
+      # hard gate before real data ever enters (ARCHITECTURE.md §26.3-
+      # adjacent — flagged, not silently accepted forever).
+      - run: pnpm audit --audit-level=critical || true
+
+      - run: pnpm typecheck
+
+      - run: pnpm lint
+
+      - run: pnpm test:unit
+
+      # next build's module-level env parsing (src/env.ts) runs during
+      # page-data collection even without a live DB — these are
+      # syntactically valid but inert values, never real secrets.
+      - run: pnpm build
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-role-key
+          AUTH_SECRET: ci-placeholder-auth-secret-at-least-32-chars
+          CRON_SECRET: ci-placeholder-cron-secret
+          DEMO_CONTROL_SECRET: ci-placeholder-demo-secret
+          FIELD_ENCRYPTION_KEY: ci-placeholder-field-encryption-key-32c
+          NEXT_PUBLIC_APP_ENV: preview
+          NEXT_PUBLIC_APP_URL: https://preview.example.com
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { fontVariables } from "@/ui/fonts";
 import { BuyerTopNav } from "@/ui/nav/BuyerTopNav";
+import { DemoBanner } from "@/ui/DemoBanner";
 import { getNavBadgeCounts } from "@/server/nav-badges";
 import { auth } from "@/auth/marketplace";
 import "../globals.css";
@@ -18,6 +19,7 @@ export default async function BuyerLayout({ children }: { children: React.ReactN
   return (
     <html lang="en" data-theme="editorial">
       <body className={`${fontVariables} antialiased`}>
+        <DemoBanner />
         <BuyerTopNav badges={badges} />
         <main>{children}</main>
       </body>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { fontVariables } from "@/ui/fonts";
 import { VendorSidebar } from "@/ui/nav/VendorSidebar";
+import { DemoBanner } from "@/ui/DemoBanner";
 import { getNavBadgeCounts } from "@/server/nav-badges";
 import { auth } from "@/auth/marketplace";
 import "../globals.css";
@@ -22,6 +23,7 @@ export default async function VendorLayout({ children }: { children: React.React
   return (
     <html lang="en" data-theme="industry">
       <body className={`${fontVariables} antialiased`}>
+        <DemoBanner />
         <VendorSidebar badges={badges} />
         <main className="pb-16 md:pb-0 md:pl-[216px]">{children}</main>
       </body>
