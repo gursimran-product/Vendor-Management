@@ -4,9 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
+import { signOut } from "next-auth/react";
 import { cn } from "../lib/cn";
 import { BUYER_NAV_ITEMS } from "./nav-items";
 import { NavBadge } from "./NavBadge";
+import { UserMenu } from "./UserMenu";
 import type { NavBadgeCounts } from "@/server/nav-badges";
 
 // ARCHITECTURE.md §20.2: "Buyer top nav → compact app bar + hamburger
@@ -15,7 +17,7 @@ import type { NavBadgeCounts } from "@/server/nav-badges";
 // bar (B2–B8 mockups all show it as `#17130F`, editorial.css's
 // `--dark-surface`) rather than the light `--surface` — the one visual
 // miss the first pass at this component had.
-export function BuyerTopNav({ badges, initials }: { badges: NavBadgeCounts; initials: string }) {
+export function BuyerTopNav({ badges, initials, email }: { badges: NavBadgeCounts; initials: string; email: string | null }) {
   const pathname = usePathname();
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -74,11 +76,19 @@ export function BuyerTopNav({ badges, initials }: { badges: NavBadgeCounts; init
       <Link href="/settings" className="hidden shrink-0 text-sm text-[var(--bg)]/55 hover:text-[var(--bg)]/80 md:block">
         Settings
       </Link>
-      <div
-        className="hidden size-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-bold text-white md:flex"
-        aria-hidden="true"
-      >
-        {initials}
+      <div className="hidden md:block">
+        <UserMenu
+          email={email}
+          trigger={
+            <button
+              type="button"
+              aria-label="Account menu"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              {initials}
+            </button>
+          }
+        />
       </div>
 
       <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -117,6 +127,13 @@ export function BuyerTopNav({ badges, initials }: { badges: NavBadgeCounts; init
                 Settings
               </Link>
             </Dialog.Close>
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              className="flex min-h-[44px] items-center px-3 text-left text-base font-medium text-[var(--text)]"
+            >
+              Sign out
+            </button>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

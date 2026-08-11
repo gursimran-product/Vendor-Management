@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { fontVariables } from "@/ui/fonts";
 import { VendorSidebar } from "@/ui/nav/VendorSidebar";
 import { DemoBanner } from "@/ui/DemoBanner";
@@ -18,13 +19,21 @@ export const metadata: Metadata = {
 // the other, so there is nothing for a component to branch on.
 export default async function VendorLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  const badges = await getNavBadgeCounts(session?.user.companyId ?? null);
+  // Every client component under this layout assumes a session exists
+  // and just throws "Sign in to continue" otherwise — with nothing to
+  // catch that, a signed-out visitor (e.g. right after using the new
+  // sign-out control, then hitting back) spins forever on "Loading…"
+  // instead of ever reaching /login. companyId is deliberately NOT
+  // part of this check — a vendor mid-onboarding (before their company
+  // exists) is still a valid session here.
+  if (!session?.user.id) redirect("/login");
+  const badges = await getNavBadgeCounts(session.user.companyId ?? null);
 
   return (
     <html lang="en" data-theme="industry" className={fontVariables}>
       <body className="antialiased">
         <DemoBanner />
-        <VendorSidebar badges={badges} />
+        <VendorSidebar badges={badges} email={session?.user.email ?? null} />
         <main className="pb-16 md:pb-0 md:pl-[216px]">{children}</main>
       </body>
     </html>

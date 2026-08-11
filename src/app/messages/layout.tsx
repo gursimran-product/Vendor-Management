@@ -31,7 +31,7 @@ export default async function MessagesLayout({ children }: { children: React.Rea
   return (
     <html lang="en" data-theme={theme} className={fontVariables}>
       <body className="antialiased">
-        <AccountAwareShell theme={theme} badges={badges} companyName={summary?.name ?? null}>
+        <AccountAwareShell theme={theme} badges={badges} companyName={summary?.name ?? null} email={session.user.email ?? null}>
           {children}
         </AccountAwareShell>
       </body>

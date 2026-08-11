@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { signOut } from "next-auth/react";
 import { Banner, Button, Field, Input, Toggle } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 
@@ -128,6 +129,13 @@ export default function SettingsPage() {
             Change password
           </Button>
         </form>
+
+        <div className="mt-5 flex items-center justify-between border-t border-[var(--hairline)] pt-5">
+          <span className="text-sm text-[var(--text)]">Signed in as {session?.email ?? "…"}</span>
+          <Button type="button" variant="secondary" size="sm" onClick={() => signOut({ callbackUrl: "/login" })}>
+            Sign out
+          </Button>
+        </div>
       </section>
 
       <section className="border-t border-[var(--hairline)] pt-6">

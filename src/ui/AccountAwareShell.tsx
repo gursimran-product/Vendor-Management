@@ -14,11 +14,13 @@ export function AccountAwareShell({
   theme,
   badges,
   companyName,
+  email,
   children,
 }: {
   theme: "industry" | "editorial";
   badges: NavBadgeCounts;
   companyName: string | null;
+  email: string | null;
   children: React.ReactNode;
 }) {
   return (
@@ -26,12 +28,12 @@ export function AccountAwareShell({
       <DemoBanner />
       {theme === "industry" ? (
         <>
-          <VendorSidebar badges={badges} />
+          <VendorSidebar badges={badges} email={email} />
           <main className="pb-16 md:pb-0 md:pl-[216px]">{children}</main>
         </>
       ) : (
         <>
-          <BuyerTopNav badges={badges} initials={companyInitials(companyName)} />
+          <BuyerTopNav badges={badges} initials={companyInitials(companyName)} email={email} />
           <main>{children}</main>
         </>
       )}
