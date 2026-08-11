@@ -1,23 +1,197 @@
+import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { platformSettings } from "../schema/settings";
+import { platformSettings, categoryDocumentRules } from "../schema/settings";
+import { companies, vendorProfiles, companyCategories, documents, uploads, users } from "../schema";
+import { verificationCases, verificationChecks } from "../schema/verification";
+import { bookmarks, managedRelationships } from "../schema/relationships";
+import { threads, messages } from "../schema/messaging";
+import { disputes } from "../schema/disputes";
+import { hashPassword } from "@/auth/password";
+import { requiredDocuments, type VendorCategory, type DocumentType } from "@/core/verification/requirements";
+import { approveCase, rejectCase } from "@/server/demo-control";
 
-// T-0.16 "seed skeleton" — IMPLEMENTATION_PLAN.md's Files line names
-// this exact path. Deliberately a skeleton, not real demo fixture data:
-// there are no companies, vendors, verification cases, or disputes to
-// seed yet (those are Phase 1+ work), and platform_settings/category_
-// document_rules (T-0.14) are already seeded by their own migration —
-// reference/config data, not demo fixtures, so this script doesn't
-// duplicate that seeding. What this proves today: the script runs
-// clean against a fresh `supabase db reset` and confirms the migration-
-// seeded config landed. Phase 1+ tasks extend `main()` below with real
-// fixtures (a handful of vendors/buyers spanning every verification
-// outcome, per ARCHITECTURE.md's demo script) rather than replacing it.
+// T-6.6, demo-light: a handful of fixtures spanning every verification
+// outcome and the messaging/dispute loops, so the app is explorable the
+// moment `pnpm seed` finishes rather than only after manually walking
+// the whole flow once. Not the full §11 dataset (16-category coverage,
+// every edge case) — three vendors, two buyers, one open dispute and
+// one resolved one, which is what the demo script in Docs/CLAUDE.md §11
+// actually walks.
+
+const DEMO_PASSWORD = "Demo1234!";
+
+async function makeUser(fullName: string, email: string) {
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
+  const [user] = await db
+    .insert(users)
+    .values({ fullName, email, passwordHash, status: "active", emailVerifiedAt: new Date() })
+    .returning();
+  if (!user) throw new Error(`Failed to seed user ${email}`);
+  return user;
+}
+
+async function makeVendor(opts: { name: string; city: string; state: string; categories: VendorCategory[]; ownerEmail: string; ownerName: string }) {
+  const owner = await makeUser(opts.ownerName, opts.ownerEmail);
+  const [company] = await db.insert(companies).values({ accountType: "vendor", name: opts.name }).returning();
+  if (!company) throw new Error(`Failed to seed vendor company ${opts.name}`);
+  await db.insert(vendorProfiles).values({
+    companyId: company.id,
+    city: opts.city,
+    state: opts.state,
+    bankAccountHolder: opts.name,
+    bankIfsc: "HDFC0001234",
+    bankAccountNumber: "123456789012",
+  });
+  await db.insert(companyCategories).values(opts.categories.map((category) => ({ companyId: company.id, category })));
+  await db.update(users).set({ companyId: company.id, role: "owner" }).where(eq(users.id, owner.id));
+  return { company, owner };
+}
+
+async function makeBuyer(opts: { name: string; ownerEmail: string; ownerName: string }) {
+  const owner = await makeUser(opts.ownerName, opts.ownerEmail);
+  const [company] = await db.insert(companies).values({ accountType: "buyer", name: opts.name }).returning();
+  if (!company) throw new Error(`Failed to seed buyer company ${opts.name}`);
+  await db.update(users).set({ companyId: company.id, role: "owner" }).where(eq(users.id, owner.id));
+  return { company, owner };
+}
+
+async function submitVendorForVerification(companyId: string, categories: VendorCategory[]) {
+  const rules = await db.select().from(categoryDocumentRules);
+  const required = requiredDocuments(categories, rules);
+
+  for (const documentType of required) {
+    const [upload] = await db
+      .insert(uploads)
+      .values({
+        companyId,
+        bucket: "documents",
+        storageKey: `${companyId}/seed-${documentType}.pdf`,
+        originalFilename: `${documentType}.pdf`,
+        mimeType: "application/pdf",
+        byteSize: 12345,
+        status: "completed",
+        uploadedBy: (await firstUserFor(companyId)).id,
+        intentExpiresAt: new Date(Date.now() + 5 * 60_000),
+        completedAt: new Date(),
+      })
+      .returning();
+    if (!upload) throw new Error("Failed to seed upload");
+    await db.insert(documents).values({ companyId, documentType, uploadId: upload.id, status: "uploaded" });
+  }
+
+  const [verificationCase] = await db.insert(verificationCases).values({ companyId, requiredCheckCount: required.length }).returning();
+  if (!verificationCase) throw new Error("Failed to seed verification case");
+  await db.insert(verificationChecks).values(required.map((documentType: DocumentType) => ({ caseId: verificationCase.id, documentType })));
+  return verificationCase.id;
+}
+
+async function firstUserFor(companyId: string) {
+  const [user] = await db.select().from(users).where(eq(users.companyId, companyId)).limit(1);
+  if (!user) throw new Error(`No user found for company ${companyId}`);
+  return user;
+}
+
 async function main() {
   const [settings] = await db.select().from(platformSettings);
   if (!settings) {
     throw new Error("platform_settings has no seeded row — has the T-0.14 migration been applied?");
   }
-  console.log(`Seed check: platform_settings present (review target ${settings.reviewTargetHours}h). No demo fixtures yet — Phase 1+ extends this script.`);
+
+  // ── Vendors, spanning every verification outcome ──────────────────
+  const { company: meridian } = await makeVendor({
+    name: "Meridian Apparel",
+    city: "Mumbai",
+    state: "MH",
+    categories: ["full_package", "exporter"],
+    ownerEmail: "owner@meridianapparel.demo",
+    ownerName: "Asha Rao",
+  });
+  const meridianCaseId = await submitVendorForVerification(meridian.id, ["full_package", "exporter"]);
+  await approveCase(meridianCaseId); // published — the only vendor buyers can discover today
+
+  const { company: sunrise } = await makeVendor({
+    name: "Sunrise Textiles",
+    city: "Ludhiana",
+    state: "PB",
+    categories: ["fabric_mill"],
+    ownerEmail: "owner@sunrisetextiles.demo",
+    ownerName: "Karan Mehta",
+  });
+  const sunriseCaseId = await submitVendorForVerification(sunrise.id, ["fabric_mill"]);
+  await rejectCase(sunriseCaseId, "The GST certificate photo is blurry — please re-upload a clear scan."); // left open: the reject → re-upload loop, live
+
+  const { company: everest } = await makeVendor({
+    name: "Everest CMT",
+    city: "Tiruppur",
+    state: "TN",
+    categories: ["cmt_jobwork"],
+    ownerEmail: "owner@everestcmt.demo",
+    ownerName: "Priya Nair",
+  });
+  await submitVendorForVerification(everest.id, ["cmt_jobwork"]); // left in_review: something for Demo Control to approve/reject live
+
+  // ── Buyers, relationships, a message thread, two disputes ─────────
+  const { company: bloom, owner: bloomOwner } = await makeBuyer({
+    name: "Bloom Retail Co",
+    ownerEmail: "owner@bloomretail.demo",
+    ownerName: "Nina Desai",
+  });
+  await db.insert(bookmarks).values({ buyerCompanyId: bloom.id, vendorCompanyId: meridian.id });
+  await db.insert(managedRelationships).values({ buyerCompanyId: bloom.id, vendorCompanyId: meridian.id });
+
+  const [thread] = await db.insert(threads).values({ buyerCompanyId: bloom.id, vendorCompanyId: meridian.id }).returning();
+  if (thread) {
+    const meridianOwner = await firstUserFor(meridian.id);
+    await db.insert(messages).values([
+      { threadId: thread.id, senderCompanyId: bloom.id, senderUserId: bloomOwner.id, body: "Hi, can you do 2,000 units of the SS26 jacket by March?" },
+      { threadId: thread.id, senderCompanyId: meridian.id, senderUserId: meridianOwner.id, body: "Yes — 4-week lead time from PO confirmation." },
+    ]);
+  }
+
+  // Resolved dispute — buyer and vendor detail pages both have
+  // something to show already decided.
+  const [resolvedDispute] = await db
+    .insert(disputes)
+    .values({
+      buyerCompanyId: bloom.id,
+      vendorCompanyId: meridian.id,
+      orderReference: "PO-1001",
+      category: "quality",
+      description: "40 of the 500 units in this shipment had mismatched stitching colour.",
+      status: "resolved",
+      response: "Confirmed a dye-lot mismatch on a sub-batch; replacements shipped for the 40 units at no charge.",
+      outcome: "partial",
+      reasoning: "Vendor's account matches the buyer's photos; a partial credit is fair given the prompt replacement offer.",
+      decidedByActorType: "demo_control",
+      respondedAt: new Date(),
+      decidedAt: new Date(),
+    })
+    .returning();
+
+  // A second buyer with a dispute left `ready_for_decision` — Demo
+  // Control has a real decision to make live, side by side.
+  const { company: trailhead } = await makeBuyer({
+    name: "Trailhead Sourcing",
+    ownerEmail: "owner@trailheadsourcing.demo",
+    ownerName: "Ravi Kulkarni",
+  });
+  await db.insert(managedRelationships).values({ buyerCompanyId: trailhead.id, vendorCompanyId: meridian.id });
+  await db.insert(disputes).values({
+    buyerCompanyId: trailhead.id,
+    vendorCompanyId: meridian.id,
+    orderReference: "PO-2002",
+    category: "delivery",
+    description: "Shipment arrived 9 days after the confirmed lead time with no prior notice.",
+    status: "ready_for_decision",
+    response: "A port congestion delay affected this shipment; we notified the buyer's ops contact by phone on day 3.",
+    respondedAt: new Date(),
+  });
+
+  console.log("Seed complete.");
+  console.log(`  Vendors: Meridian Apparel (approved+published), Sunrise Textiles (rejected, open), Everest CMT (in_review, open)`);
+  console.log(`  Buyers: Bloom Retail Co (managed+bookmarked+messaged+1 resolved dispute), Trailhead Sourcing (1 dispute ready_for_decision)`);
+  console.log(`  All seed users share the password: ${DEMO_PASSWORD}`);
+  console.log(`  Resolved dispute id: ${resolvedDispute?.id ?? "(not created)"}`);
 }
 
 main()

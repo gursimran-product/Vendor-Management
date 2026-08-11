@@ -27,7 +27,8 @@
     "check:audit-log": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-audit-log.mjs",
     "check:storage": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-storage.mjs",
     "check:rate-limit": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-rate-limit-idempotency.mjs",
-    "check:settings": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-settings.mjs"
+    "check:settings": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-settings.mjs",
+    "check:deferral-integrity": "node --env-file=.env.local ./node_modules/tsx/dist/cli.mjs scripts/verify-deferral-integrity.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
