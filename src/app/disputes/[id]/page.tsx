@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { Button, Textarea, Banner, EmptyState } from "@/ui/primitives";
+import { Button, Textarea, Banner, EmptyState, TrustBridgeLoader } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 import { disputeStatusLabel, type DisputeStatus } from "@/core/disputes/status-label";
 
@@ -97,7 +97,7 @@ export default function DisputeDetailPage() {
     }
   }
 
-  if (dispute === undefined || accountType === null) return <p className="p-6 text-sm text-[var(--text)] opacity-60">Loading…</p>;
+  if (dispute === undefined || accountType === null) return <TrustBridgeLoader />;
   if (dispute === null) {
     return (
       <div className="p-6">

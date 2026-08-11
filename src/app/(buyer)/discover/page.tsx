@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { EmptyState } from "@/ui/primitives";
+import { EmptyState, TrustBridgeLoader } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 import { VENDOR_CATEGORIES, CATEGORY_LABEL } from "@/core/vendor-categories";
+import { CategoryIcon } from "@/ui/icons/CategoryIcon";
+import { VendorCardArt } from "@/ui/VendorCardArt";
 import type { VendorCategory } from "@/core/verification/requirements";
 
 interface Vendor {
@@ -94,7 +96,9 @@ function DiscoverInner() {
                 onClick={() => setCategory(c.value)}
                 className="flex flex-col items-center gap-2.5 rounded-[18px] bg-[var(--surface)] p-5 shadow-[0_4px_14px_rgba(23,19,15,.06)]"
               >
-                <div className="size-14 rounded-full border-[3px] border-[var(--accent-tint)] bg-[repeating-linear-gradient(45deg,var(--bg),var(--bg)_6px,var(--hairline)_6px,var(--hairline)_12px)]" />
+                <div className="flex size-14 items-center justify-center rounded-full border-[3px] border-[var(--accent-tint)] bg-[var(--accent-tint)]/20 text-[var(--accent)]">
+                  <CategoryIcon category={c.value} size={26} />
+                </div>
                 <span className="text-center text-xs font-bold text-[var(--text)]">{c.label}</span>
               </button>
             ))}
@@ -133,7 +137,7 @@ function DiscoverInner() {
         </div>
 
         {vendors === null ? (
-          <p className="pb-12 text-sm text-[var(--text)] opacity-60">Loading…</p>
+          <TrustBridgeLoader className="pb-12" />
         ) : filtered.length === 0 ? (
           <div className="pb-12">
             <EmptyState title="No vendors match" description="Try a different category or search term." />
@@ -149,6 +153,7 @@ function DiscoverInner() {
               {filtered.map((v) => (
                 <div key={v.companyId} className="overflow-hidden rounded-[20px] bg-[var(--surface)] shadow-[0_6px_20px_rgba(23,19,15,.08)]">
                   <div className="relative aspect-[4/3] bg-[var(--bg)]">
+                    <VendorCardArt companyName={v.name} category={v.categories[0]} shape="rect" className="absolute inset-0" />
                     <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--success)] px-2.5 py-1 text-[11px] font-bold text-white">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M20 6 9 17l-5-5" />
@@ -184,7 +189,7 @@ function DiscoverInner() {
 
 export default function DiscoverPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}>
+    <Suspense fallback={<TrustBridgeLoader />}>
       <DiscoverInner />
     </Suspense>
   );

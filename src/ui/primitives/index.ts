@@ -14,6 +14,7 @@ export * from "./ProgressBar";
 export * from "./Avatar";
 export * from "./EmptyState";
 export * from "./Skeleton";
+export * from "./TrustBridgeLoader";
 export * from "./Banner";
 export * from "./Tooltip";
 export * from "./DropdownMenu";

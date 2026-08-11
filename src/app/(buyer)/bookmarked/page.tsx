@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { EmptyState, Button } from "@/ui/primitives";
+import { EmptyState, Button, TrustBridgeLoader } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
+import { VendorCardArt } from "@/ui/VendorCardArt";
+import type { VendorCategory } from "@/core/verification/requirements";
 
 interface VendorRow {
   companyId: string;
@@ -11,6 +13,7 @@ interface VendorRow {
   city: string | null;
   state: string | null;
   isManaged: boolean;
+  categories: VendorCategory[];
 }
 
 // B4, desktop pass. Bookmark is the lower-commitment save
@@ -41,7 +44,7 @@ export default function BookmarkedPage() {
     }
   }
 
-  if (vendors === null) return <p className="p-10 text-sm text-[var(--text)] opacity-60">Loading…</p>;
+  if (vendors === null) return <TrustBridgeLoader />;
 
   return (
     <div className="mx-auto max-w-[1020px] px-4 py-8 sm:px-12 sm:py-10">
@@ -62,7 +65,7 @@ export default function BookmarkedPage() {
         <div className="flex flex-col gap-3">
           {vendors.map((v) => (
             <div key={v.companyId} className="flex flex-wrap items-center gap-4 rounded-[18px] bg-[var(--surface)] px-5 py-4 shadow-[0_4px_16px_rgba(23,19,15,.05)]">
-              <div className="size-14 shrink-0 rounded-xl bg-[var(--bg)]" />
+              <VendorCardArt companyName={v.name} category={v.categories[0]} className="size-14 shrink-0 rounded-xl" />
               <div className="min-w-0 flex-1 basis-40">
                 <div className="[font-family:var(--font-display)] text-[15.5px] font-bold text-[var(--text)]">{v.name}</div>
                 <div className="text-xs text-[var(--text)] opacity-50">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { EmptyState, Modal, ModalContent, Field, Input, Select, Textarea, Button, Banner } from "@/ui/primitives";
+import { EmptyState, Modal, ModalContent, Field, Input, Select, Textarea, Button, Banner, TrustBridgeLoader } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 
 interface ManagedVendor {
@@ -72,7 +72,7 @@ export default function WorkingWithPage() {
     }
   }
 
-  if (vendors === null) return <p className="p-10 text-sm text-[var(--text)] opacity-60">Loading…</p>;
+  if (vendors === null) return <TrustBridgeLoader />;
 
   return (
     <div className="mx-auto max-w-[1020px] px-4 py-8 sm:px-12 sm:py-10">

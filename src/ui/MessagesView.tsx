@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { trpc } from "@/ui/lib/trpc-client";
+import { TrustBridgeLoader } from "@/ui/primitives";
 
 interface ThreadSummary {
   threadId: string;
@@ -152,7 +153,7 @@ export function MessagesView({ myCompanyId, isBuyer }: { myCompanyId: string; is
     <div className="flex h-[calc(100vh-64px)] gap-0 md:h-screen md:gap-6 md:p-6">
       <aside className={`w-full shrink-0 flex-col gap-2 overflow-y-auto md:flex md:max-w-[300px] ${selected ? "hidden md:flex" : "flex"}`}>
         <div className="px-3 pb-2.5 [font-family:var(--font-display)] text-xl font-bold text-[var(--text)]">Messages</div>
-        {threadList === null && <p className="p-4 text-sm text-[var(--text)] opacity-60">Loading…</p>}
+        {threadList === null && <TrustBridgeLoader className="py-10" />}
         {threadList?.length === 0 && <p className="p-4 text-sm text-[var(--text)] opacity-60">No conversations yet.</p>}
         {threadList?.map((t) => (
           <button

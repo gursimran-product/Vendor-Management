@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { EmptyState } from "@/ui/primitives";
+import { EmptyState, TrustBridgeLoader } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 import { disputeStatusLabel, type DisputeStatus } from "@/core/disputes/status-label";
 
@@ -49,7 +49,7 @@ export default function DisputesPage() {
     trpc.disputes.listMine.query().then((rows) => setDisputes(rows as DisputeRow[]));
   }, []);
 
-  if (disputes === null || accountType === null) return <p className="p-6 text-sm text-[var(--text)] opacity-60">Loading…</p>;
+  if (disputes === null || accountType === null) return <TrustBridgeLoader />;
 
   const isBuyer = accountType === "buyer";
 

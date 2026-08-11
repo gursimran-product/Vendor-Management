@@ -206,7 +206,17 @@ export const buyerRouter = router({
       .from(managedRelationships)
       .where(eq(managedRelationships.buyerCompanyId, ctx.companyId!));
     const managedIds = new Set(managedRows.map((r) => r.vendorCompanyId));
-    return rows.map((r) => ({ ...r, isManaged: managedIds.has(r.companyId) }));
+    const companyIds = rows.map((r) => r.companyId);
+    const categoryRows = companyIds.length
+      ? await db.select().from(companyCategories).where(inArray(companyCategories.companyId, companyIds))
+      : [];
+    const categoriesByCompany = new Map<string, string[]>();
+    for (const row of categoryRows) {
+      const list = categoriesByCompany.get(row.companyId) ?? [];
+      list.push(row.category);
+      categoriesByCompany.set(row.companyId, list);
+    }
+    return rows.map((r) => ({ ...r, isManaged: managedIds.has(r.companyId), categories: categoriesByCompany.get(r.companyId) ?? [] }));
   }),
 
   startManagedRelationship: procedure

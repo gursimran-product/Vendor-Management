@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { EmptyState } from "@/ui/primitives";
+import { EmptyState, TrustBridgeLoader } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 import { CATEGORY_LABEL } from "@/core/vendor-categories";
+import { VendorCardArt } from "@/ui/VendorCardArt";
 import type { VendorCategory } from "@/core/verification/requirements";
 
 interface Check {
@@ -116,7 +117,7 @@ export default function VendorProfilePage() {
     }
   }
 
-  if (profile === undefined) return <p className="p-6 text-sm text-[var(--text)] opacity-60">Loading…</p>;
+  if (profile === undefined) return <TrustBridgeLoader />;
   if (profile === null) {
     return (
       <div className="p-10">
@@ -162,7 +163,14 @@ export default function VendorProfilePage() {
 
         <div className="mb-6 rounded-3xl bg-[var(--dark-surface)] p-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
+            <div className="flex items-start gap-5">
+              <VendorCardArt
+                companyName={profile.name}
+                category={profile.categories[0]}
+                shape="circle"
+                className="size-16 shrink-0 ring-4 ring-white/10"
+              />
+              <div>
               <div className="mb-2.5 flex items-center gap-3">
                 <h1 className="[font-family:var(--font-display)] text-3xl font-black text-[var(--bg)]">{profile.name}</h1>
                 {profile.verification?.status === "approved" && (
@@ -185,6 +193,7 @@ export default function VendorProfilePage() {
                 {profile.city}, {profile.state}
                 {profile.foundedYear && ` · Est. ${profile.foundedYear}`}
                 {profile.employeeRangeLabel && ` · ${profile.employeeRangeLabel}`}
+              </div>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">

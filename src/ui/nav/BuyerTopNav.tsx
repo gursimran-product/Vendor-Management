@@ -39,7 +39,12 @@ export function BuyerTopNav({ badges, initials, email }: { badges: NavBadgeCount
       aria-label="Primary"
       className="sticky top-0 z-40 flex items-center gap-7 bg-[var(--dark-surface)] px-6 py-3.5 text-[var(--bg)]"
     >
-      <span className="shrink-0 text-lg font-black [font-family:var(--font-display)]">TrustBridge</span>
+      <Link
+        href="/discover"
+        className="shrink-0 text-lg font-black [font-family:var(--font-display)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        TrustBridge
+      </Link>
 
       <div className="hidden md:flex md:items-center md:gap-6">
         {links.map((item) => (
