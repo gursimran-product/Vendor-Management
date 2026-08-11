@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../client";
 import { platformSettings, categoryDocumentRules } from "../schema/settings";
-import { companies, vendorProfiles, companyCategories, documents, uploads, users } from "../schema";
+import { companies, vendorProfiles, companyCategories, documents, uploads, users, portfolioItems, workHistory } from "../schema";
 import { verificationCases, verificationChecks } from "../schema/verification";
 import { bookmarks, managedRelationships } from "../schema/relationships";
 import { threads, messages } from "../schema/messaging";
@@ -10,6 +10,18 @@ import { hashPassword } from "@/auth/password";
 import { requiredDocuments, type VendorCategory, type DocumentType } from "@/core/verification/requirements";
 import { approveCase, rejectCase } from "@/server/demo-control";
 import { storageAdmin } from "@/integrations/storage/client";
+
+interface OperationalProfile {
+  aboutText: string;
+  foundedYear: number;
+  employeeRangeLabel: string;
+  monthlyCapacityQty: number;
+  monthlyCapacityUnit: "pcs" | "yds" | "units" | "kg" | "sets";
+  moqQty: number;
+  moqUnit: "pcs" | "yds" | "units" | "kg" | "sets";
+  leadTimeMinDays: number;
+  leadTimeMaxDays: number;
+}
 
 // T-6.6, demo-light: a handful of fixtures spanning every verification
 // outcome and the messaging/dispute loops, so the app is explorable the
@@ -31,7 +43,15 @@ async function makeUser(fullName: string, email: string) {
   return user;
 }
 
-async function makeVendor(opts: { name: string; city: string; state: string; categories: VendorCategory[]; ownerEmail: string; ownerName: string }) {
+async function makeVendor(opts: {
+  name: string;
+  city: string;
+  state: string;
+  categories: VendorCategory[];
+  ownerEmail: string;
+  ownerName: string;
+  operational?: OperationalProfile;
+}) {
   const owner = await makeUser(opts.ownerName, opts.ownerEmail);
   const [company] = await db.insert(companies).values({ accountType: "vendor", name: opts.name }).returning();
   if (!company) throw new Error(`Failed to seed vendor company ${opts.name}`);
@@ -42,6 +62,7 @@ async function makeVendor(opts: { name: string; city: string; state: string; cat
     bankAccountHolder: opts.name,
     bankIfsc: "HDFC0001234",
     bankAccountNumber: "123456789012",
+    ...opts.operational,
   });
   await db.insert(companyCategories).values(opts.categories.map((category) => ({ companyId: company.id, category })));
   await db.update(users).set({ companyId: company.id, role: "owner" }).where(eq(users.id, owner.id));
@@ -68,6 +89,60 @@ const PLACEHOLDER_PDF = Buffer.from(
     "trailer<</Root 1 0 R>>",
   "utf-8",
 );
+
+// A genuinely valid 1×1 PNG (well-known minimal-PNG byte sequence) —
+// same "small but real" reasoning as PLACEHOLDER_PDF, so a browser's
+// <img> actually renders it instead of showing a broken-image icon.
+const PLACEHOLDER_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+  "base64",
+);
+
+async function seedPortfolioPhoto(companyId: string, uploadedBy: string, label: string) {
+  const storageKey = `${companyId}/seed-portfolio-${label.toLowerCase().replace(/\s+/g, "-")}.png`;
+  const { error } = await storageAdmin.from("portfolio").upload(storageKey, PLACEHOLDER_PNG, { contentType: "image/png", upsert: true });
+  if (error) throw new Error(`Failed to seed portfolio photo for ${companyId}: ${error.message}`);
+  const [upload] = await db
+    .insert(uploads)
+    .values({
+      companyId,
+      bucket: "portfolio",
+      storageKey,
+      originalFilename: `${label}.png`,
+      mimeType: "image/png",
+      byteSize: PLACEHOLDER_PNG.byteLength,
+      status: "completed",
+      uploadedBy,
+      intentExpiresAt: new Date(Date.now() + 5 * 60_000),
+      completedAt: new Date(),
+    })
+    .returning();
+  if (!upload) throw new Error("Failed to seed portfolio upload");
+  await db.insert(portfolioItems).values({ companyId, kind: "photo", uploadId: upload.id, label });
+}
+
+async function seedCertDocument(companyId: string, uploadedBy: string, documentType: "sedex_smeta" | "iso_9001", expiresAt: Date) {
+  const storageKey = `${companyId}/seed-${documentType}.pdf`;
+  const { error } = await storageAdmin.from("documents").upload(storageKey, PLACEHOLDER_PDF, { contentType: "application/pdf", upsert: true });
+  if (error) throw new Error(`Failed to seed cert document for ${companyId}: ${error.message}`);
+  const [upload] = await db
+    .insert(uploads)
+    .values({
+      companyId,
+      bucket: "documents",
+      storageKey,
+      originalFilename: `${documentType}.pdf`,
+      mimeType: "application/pdf",
+      byteSize: PLACEHOLDER_PDF.byteLength,
+      status: "completed",
+      uploadedBy,
+      intentExpiresAt: new Date(Date.now() + 5 * 60_000),
+      completedAt: new Date(),
+    })
+    .returning();
+  if (!upload) throw new Error("Failed to seed cert upload");
+  await db.insert(documents).values({ companyId, documentType, uploadId: upload.id, status: "uploaded", expiresAt });
+}
 
 async function submitVendorForVerification(companyId: string, categories: VendorCategory[]) {
   const rules = await db.select().from(categoryDocumentRules);
@@ -118,16 +193,105 @@ async function main() {
   }
 
   // ── Vendors, spanning every verification outcome ──────────────────
-  const { company: meridian } = await makeVendor({
+  const { company: meridian, owner: meridianOwner } = await makeVendor({
     name: "Meridian Apparel",
     city: "Mumbai",
     state: "MH",
     categories: ["full_package", "exporter"],
     ownerEmail: "owner@meridianapparel.demo",
     ownerName: "Asha Rao",
+    operational: {
+      aboutText:
+        "Meridian Apparel is a full-package knitwear manufacturer specializing in casualwear and activewear for mid-to-premium retail brands, with in-house printing and embroidery lines.",
+      foundedYear: 2011,
+      employeeRangeLabel: "120–250 employees",
+      monthlyCapacityQty: 180000,
+      monthlyCapacityUnit: "pcs",
+      moqQty: 500,
+      moqUnit: "pcs",
+      leadTimeMinDays: 28,
+      leadTimeMaxDays: 35,
+    },
   });
   const meridianCaseId = await submitVendorForVerification(meridian.id, ["full_package", "exporter"]);
-  await approveCase(meridianCaseId); // published — the only vendor buyers can discover today
+  await approveCase(meridianCaseId); // published — discoverable by buyers
+
+  await seedCertDocument(meridian.id, meridianOwner.id, "sedex_smeta", new Date("2026-09-02"));
+  await seedCertDocument(meridian.id, meridianOwner.id, "iso_9001", new Date("2027-01-30"));
+  for (const label of ["Factory floor", "Finished garments", "Fabric swatches", "Packing line"]) {
+    await seedPortfolioPhoto(meridian.id, meridianOwner.id, label);
+  }
+  await db.insert(portfolioItems).values([
+    { companyId: meridian.id, kind: "link", label: "Website", url: "https://meridianapparel.example.com" },
+    { companyId: meridian.id, kind: "link", label: "Instagram", url: "https://instagram.com/meridianapparel" },
+  ]);
+  await db.insert(workHistory).values([
+    {
+      companyId: meridian.id,
+      clientName: "Northfield Retail Co.",
+      description: "Delivered a 12,000-pc activewear capsule — cutting, sewing, printing and finishing in-house.",
+      periodLabel: "Feb–Apr 2026",
+      status: "completed",
+    },
+    {
+      companyId: meridian.id,
+      clientName: "Loomstate D2C",
+      description: "Running production of a 40,000-pc knit basics programme, replenished monthly.",
+      periodLabel: "Since Jun 2026",
+      status: "in_progress",
+    },
+    {
+      companyId: meridian.id,
+      clientName: "Coastal Apparel Group",
+      description: "Value-added embroidery and screen printing on 25,000 pcs of buyer-supplied garments.",
+      periodLabel: "Sep–Dec 2025",
+      status: "completed",
+    },
+  ]);
+
+  const { company: sundaram } = await makeVendor({
+    name: "Sundaram Fabric Mills",
+    city: "Coimbatore",
+    state: "TN",
+    categories: ["fabric_mill"],
+    ownerEmail: "owner@sundarammills.demo",
+    ownerName: "Meena Krishnan",
+    operational: {
+      aboutText: "Sundaram Fabric Mills weaves and knits cotton and cotton-blend fabric for apparel manufacturers across South India.",
+      foundedYear: 1998,
+      employeeRangeLabel: "80–120 employees",
+      monthlyCapacityQty: 90000,
+      monthlyCapacityUnit: "yds",
+      moqQty: 500,
+      moqUnit: "yds",
+      leadTimeMinDays: 10,
+      leadTimeMaxDays: 15,
+    },
+  });
+  const sundaramCaseId = await submitVendorForVerification(sundaram.id, ["fabric_mill"]);
+  await approveCase(sundaramCaseId);
+
+  const { company: coastal } = await makeVendor({
+    name: "Coastal Textiles Ltd",
+    city: "Ahmedabad",
+    state: "GJ",
+    categories: ["trims_packaging"],
+    ownerEmail: "owner@coastaltextiles.demo",
+    ownerName: "Farhan Sheikh",
+    operational: {
+      aboutText: "Coastal Textiles supplies trims, labels and packaging materials to apparel exporters across Gujarat.",
+      foundedYear: 2005,
+      employeeRangeLabel: "40–70 employees",
+      monthlyCapacityQty: 500000,
+      monthlyCapacityUnit: "units",
+      moqQty: 1000,
+      moqUnit: "units",
+      leadTimeMinDays: 7,
+      leadTimeMaxDays: 12,
+    },
+  });
+  const coastalCaseId = await submitVendorForVerification(coastal.id, ["trims_packaging"]);
+  await approveCase(coastalCaseId);
 
   const { company: sunrise } = await makeVendor({
     name: "Sunrise Textiles",
@@ -208,7 +372,9 @@ async function main() {
   });
 
   console.log("Seed complete.");
-  console.log(`  Vendors: Meridian Apparel (approved+published), Sunrise Textiles (rejected, open), Everest CMT (in_review, open)`);
+  console.log(
+    `  Vendors: Meridian Apparel, Sundaram Fabric Mills, Coastal Textiles Ltd (all approved+published), Sunrise Textiles (rejected, open), Everest CMT (in_review, open)`,
+  );
   console.log(`  Buyers: Bloom Retail Co (managed+bookmarked+messaged+1 resolved dispute), Trailhead Sourcing (1 dispute ready_for_decision)`);
   console.log(`  All seed users share the password: ${DEMO_PASSWORD}`);
   console.log(`  Resolved dispute id: ${resolvedDispute?.id ?? "(not created)"}`);

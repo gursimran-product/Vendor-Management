@@ -130,3 +130,8 @@ export const portfolioItemKindEnum = pgEnum("portfolio_item_kind", ["photo", "ca
 // on-time-delivery component per OI-1) is out of scope for this pass;
 // see src/core/trust/score.ts.
 export const workHistoryStatusEnum = pgEnum("work_history_status", ["completed", "in_progress"]);
+
+// Docs/CLAUDE.md §8 traps table: "Assuming MOQ is always 'pcs' — units
+// vary by category." Used for both monthly capacity and MOQ (B2/B3/V6
+// operational-capabilities fields).
+export const quantityUnitEnum = pgEnum("quantity_unit", ["pcs", "yds", "units", "kg", "sets"]);

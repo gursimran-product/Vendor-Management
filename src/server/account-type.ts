@@ -11,3 +11,11 @@ export async function getAccountType(companyId: string): Promise<AccountType | n
   const [company] = await db.select({ accountType: companies.accountType }).from(companies).where(eq(companies.id, companyId)).limit(1);
   return company?.accountType ?? null;
 }
+
+// Same shape, plus the name AccountAwareShell's buyer nav needs for its
+// initials avatar — one query instead of two for the /messages and
+// /disputes layouts, which need both fields anyway.
+export async function getCompanySummary(companyId: string): Promise<{ accountType: AccountType; name: string } | null> {
+  const [company] = await db.select({ accountType: companies.accountType, name: companies.name }).from(companies).where(eq(companies.id, companyId)).limit(1);
+  return company ? { accountType: company.accountType, name: company.name } : null;
+}

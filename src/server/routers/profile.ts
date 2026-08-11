@@ -5,6 +5,7 @@ import { procedure } from "../procedure";
 import { db } from "@/db/client";
 import { writeAudit } from "@/db/audit";
 import { hashPassword, verifyPassword } from "@/auth/password";
+import { assertCan } from "@/auth/policy";
 import {
   companies,
   vendorProfiles,
@@ -20,6 +21,18 @@ import {
 } from "@/db/schema";
 import { DOCUMENT_LABELS } from "@/core/verification/requirements";
 import { computeTrustScore } from "@/core/trust/score";
+
+const operationalProfileInput = z.object({
+  aboutText: z.string().max(2000).optional(),
+  foundedYear: z.number().int().min(1900).max(2100).optional(),
+  employeeRangeLabel: z.string().max(60).optional(),
+  monthlyCapacityQty: z.number().int().positive().optional(),
+  monthlyCapacityUnit: z.enum(["pcs", "yds", "units", "kg", "sets"]).optional(),
+  moqQty: z.number().int().positive().optional(),
+  moqUnit: z.enum(["pcs", "yds", "units", "kg", "sets"]).optional(),
+  leadTimeMinDays: z.number().int().positive().optional(),
+  leadTimeMaxDays: z.number().int().positive().optional(),
+});
 
 // V6 — the vendor's own view of the profile buyers see, plus the trust
 // score and sharing controls that only the owner-side ever gets.
@@ -43,6 +56,7 @@ export const profileRouter = router({
           documentType: c.documentType,
           label: DOCUMENT_LABELS[c.documentType],
           status: c.status,
+          updatedAt: c.updatedAt,
         }))
       : [];
 
@@ -74,6 +88,15 @@ export const profileRouter = router({
       state: profile?.state ?? null,
       categories: categoryRows.map((r) => r.category),
       publishedAt: profile?.publishedAt ?? null,
+      aboutText: profile?.aboutText ?? null,
+      foundedYear: profile?.foundedYear ?? null,
+      employeeRangeLabel: profile?.employeeRangeLabel ?? null,
+      monthlyCapacityQty: profile?.monthlyCapacityQty ?? null,
+      monthlyCapacityUnit: profile?.monthlyCapacityUnit ?? null,
+      moqQty: profile?.moqQty ?? null,
+      moqUnit: profile?.moqUnit ?? null,
+      leadTimeMinDays: profile?.leadTimeMinDays ?? null,
+      leadTimeMaxDays: profile?.leadTimeMaxDays ?? null,
       verification: verificationCase
         ? { status: verificationCase.status, submittedAt: verificationCase.submittedAt, decidedAt: verificationCase.decidedAt, checks }
         : null,
@@ -81,6 +104,14 @@ export const profileRouter = router({
       shareUrl: share ? `/p/${share.token}` : null,
     };
   }),
+
+  updateOperationalProfile: procedure
+    .meta({ policy: "vendor:editCompanyDetails" })
+    .input(operationalProfileInput)
+    .mutation(async ({ ctx, input }) => {
+      await db.update(vendorProfiles).set({ ...input, updatedAt: new Date() }).where(eq(vendorProfiles.companyId, ctx.companyId!));
+      return { ok: true };
+    }),
 
   createShareLink: procedure.meta({ policy: "vendor:manageShareLinks" }).mutation(async ({ ctx }) => {
     const companyId = ctx.companyId!;
@@ -209,7 +240,14 @@ export const profileRouter = router({
       return { ok: true };
     }),
 
-  deactivateAccount: procedure.meta({ policy: "vendor:deactivateAccount" }).mutation(async ({ ctx }) => {
+  // "deactivateAccount" carries the same allowed-roles (owner-only) in
+  // both matrices, but the policy string's scope prefix ("vendor:" /
+  // "buyer:") is static per-procedure and this one page serves both
+  // account types — so this is `authed` with a manual assertCan()
+  // against whichever matrix ctx.accountType actually is, rather than
+  // two near-duplicate procedures for one identical rule.
+  deactivateAccount: procedure.meta({ policy: "authed" }).mutation(async ({ ctx }) => {
+    assertCan(ctx.accountType!, ctx.role, "deactivateAccount");
     await db.update(companies).set({ status: "deactivated", updatedAt: new Date() }).where(eq(companies.id, ctx.companyId!));
     await writeAudit({
       actorType: "user",

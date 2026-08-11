@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { eq, and, isNotNull } from "drizzle-orm";
+import { eq, and, isNotNull, inArray } from "drizzle-orm";
 import { router, throwDomainError } from "../trpc";
 import { procedure } from "../procedure";
 import { db } from "@/db/client";
@@ -9,12 +9,25 @@ import {
   companyCategories,
   verificationCases,
   verificationChecks,
+  documents,
+  workHistory,
+  portfolioItems,
+  uploads,
   bookmarks,
   managedRelationships,
 } from "@/db/schema";
 import { DOCUMENT_LABELS } from "@/core/verification/requirements";
+import { signDownloadUrl } from "@/integrations/storage";
 
 const companyIdInput = z.object({ companyId: z.uuid() });
+
+// The only two document types with a meaningful expiry (ERD §6.2) —
+// exposing *this* metadata to a buyer (type + expiry date) is the B3
+// "Certifications & expiry" sidebar, not a privacy-boundary violation:
+// it is verification-outcome metadata, exactly like a check's status
+// and date. Still never selects `uploadId`/filename, so there is no
+// path from this query to a file.
+const CERT_DOCUMENT_TYPES = ["sedex_smeta", "iso_9001"] as const;
 
 async function categoriesFor(companyId: string) {
   const rows = await db.select({ category: companyCategories.category }).from(companyCategories).where(eq(companyCategories.companyId, companyId));
@@ -34,6 +47,10 @@ export const buyerRouter = router({
         city: vendorProfiles.city,
         state: vendorProfiles.state,
         publishedAt: vendorProfiles.publishedAt,
+        moqQty: vendorProfiles.moqQty,
+        moqUnit: vendorProfiles.moqUnit,
+        leadTimeMinDays: vendorProfiles.leadTimeMinDays,
+        leadTimeMaxDays: vendorProfiles.leadTimeMaxDays,
       })
       .from(companies)
       .innerJoin(vendorProfiles, eq(vendorProfiles.companyId, companies.id))
@@ -85,8 +102,20 @@ export const buyerRouter = router({
       const checks = verificationCase
         ? (
             await db.select().from(verificationChecks).where(eq(verificationChecks.caseId, verificationCase.id))
-          ).map((c) => ({ label: DOCUMENT_LABELS[c.documentType], status: c.status }))
+          ).map((c) => ({ label: DOCUMENT_LABELS[c.documentType], status: c.status, updatedAt: c.updatedAt }))
         : [];
+
+      const certRows = await db
+        .select({ documentType: documents.documentType, status: documents.status, expiresAt: documents.expiresAt })
+        .from(documents)
+        .where(and(eq(documents.companyId, input.companyId), inArray(documents.documentType, CERT_DOCUMENT_TYPES), eq(documents.status, "uploaded")));
+
+      const history = await db
+        .select({ clientName: workHistory.clientName, description: workHistory.description, periodLabel: workHistory.periodLabel, status: workHistory.status })
+        .from(workHistory)
+        .where(eq(workHistory.companyId, input.companyId));
+
+      const portfolio = await db.select().from(portfolioItems).where(eq(portfolioItems.companyId, input.companyId));
 
       const [bookmark] = await db
         .select({ id: bookmarks.id })
@@ -105,12 +134,46 @@ export const buyerRouter = router({
         city: profile.city,
         state: profile.state,
         categories,
+        aboutText: profile.aboutText,
+        foundedYear: profile.foundedYear,
+        employeeRangeLabel: profile.employeeRangeLabel,
+        monthlyCapacityQty: profile.monthlyCapacityQty,
+        monthlyCapacityUnit: profile.monthlyCapacityUnit,
+        moqQty: profile.moqQty,
+        moqUnit: profile.moqUnit,
+        leadTimeMinDays: profile.leadTimeMinDays,
+        leadTimeMaxDays: profile.leadTimeMaxDays,
         verification: verificationCase
           ? { status: verificationCase.status, decidedAt: verificationCase.decidedAt, submittedAt: verificationCase.submittedAt, checks }
           : null,
+        certifications: certRows.map((c) => ({ label: DOCUMENT_LABELS[c.documentType], expiresAt: c.expiresAt })),
+        workHistory: history,
+        portfolio: portfolio.map((p) => ({ id: p.id, kind: p.kind, uploadId: p.uploadId, label: p.label, url: p.url })),
         isBookmarked: Boolean(bookmark),
         isManaged: Boolean(managed),
       };
+    }),
+
+  // B3's client-portfolio grid — a signed GET for a published vendor's
+  // *portfolio*-bucket upload, not the buyer's own. Deliberately its own
+  // procedure rather than reusing uploads.signDownload: that one
+  // enforces same-company ownership (correct for a vendor viewing their
+  // own files), which would wrongly reject every buyer request here.
+  // The privacy boundary itself is untouched — signDownloadUrl only
+  // ever refuses a buyer against the `documents` bucket, and this
+  // procedure never looks at that bucket.
+  portfolioImageUrl: procedure
+    .meta({ policy: "buyer:searchAndViewVendors" })
+    .input(z.object({ uploadId: z.uuid() }))
+    .query(async ({ ctx, input }) => {
+      const [row] = await db.select().from(uploads).where(eq(uploads.id, input.uploadId)).limit(1);
+      if (!row || row.bucket !== "portfolio") throwDomainError("FORBIDDEN", "Not a portfolio file.");
+
+      const [profile] = await db.select({ publishedAt: vendorProfiles.publishedAt }).from(vendorProfiles).where(eq(vendorProfiles.companyId, row.companyId)).limit(1);
+      if (!profile?.publishedAt) throwDomainError("FORBIDDEN", "This vendor isn't published.");
+
+      const { url } = await signDownloadUrl({ userId: ctx.userId, accountType: ctx.accountType, email: ctx.email }, "portfolio", row.storageKey, row.originalFilename);
+      return { url };
     }),
 
   toggleBookmark: procedure
@@ -138,7 +201,12 @@ export const buyerRouter = router({
       .innerJoin(companies, eq(companies.id, bookmarks.vendorCompanyId))
       .leftJoin(vendorProfiles, eq(vendorProfiles.companyId, companies.id))
       .where(eq(bookmarks.buyerCompanyId, ctx.companyId!));
-    return rows;
+    const managedRows = await db
+      .select({ vendorCompanyId: managedRelationships.vendorCompanyId })
+      .from(managedRelationships)
+      .where(eq(managedRelationships.buyerCompanyId, ctx.companyId!));
+    const managedIds = new Set(managedRows.map((r) => r.vendorCompanyId));
+    return rows.map((r) => ({ ...r, isManaged: managedIds.has(r.companyId) }));
   }),
 
   startManagedRelationship: procedure

@@ -3,7 +3,9 @@ import { fontVariables } from "@/ui/fonts";
 import { BuyerTopNav } from "@/ui/nav/BuyerTopNav";
 import { DemoBanner } from "@/ui/DemoBanner";
 import { getNavBadgeCounts } from "@/server/nav-badges";
+import { getCompanySummary } from "@/server/account-type";
 import { auth } from "@/auth/marketplace";
+import { companyInitials } from "@/ui/lib/initials";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -14,13 +16,15 @@ export const metadata: Metadata = {
 // See (vendor)/layout.tsx's comment — same pattern, editorial theme.
 export default async function BuyerLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  const badges = await getNavBadgeCounts(session?.user.companyId ?? null);
+  const companyId = session?.user.companyId ?? null;
+  const badges = await getNavBadgeCounts(companyId);
+  const summary = companyId ? await getCompanySummary(companyId) : null;
 
   return (
     <html lang="en" data-theme="editorial">
       <body className={`${fontVariables} antialiased`}>
         <DemoBanner />
-        <BuyerTopNav badges={badges} />
+        <BuyerTopNav badges={badges} initials={companyInitials(summary?.name ?? null)} />
         <main>{children}</main>
       </body>
     </html>

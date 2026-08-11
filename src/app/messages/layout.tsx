@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { fontVariables } from "@/ui/fonts";
 import { AccountAwareShell } from "@/ui/AccountAwareShell";
 import { getNavBadgeCounts } from "@/server/nav-badges";
-import { getAccountType } from "@/server/account-type";
+import { getCompanySummary } from "@/server/account-type";
 import { auth } from "@/auth/marketplace";
 import "../globals.css";
 
@@ -24,14 +24,14 @@ export default async function MessagesLayout({ children }: { children: React.Rea
   const session = await auth();
   if (!session?.user.companyId || !session.user.role) notFound();
 
-  const accountType = await getAccountType(session.user.companyId);
-  const theme = accountType === "buyer" ? "editorial" : "industry";
+  const summary = await getCompanySummary(session.user.companyId);
+  const theme = summary?.accountType === "buyer" ? "editorial" : "industry";
   const badges = await getNavBadgeCounts(session.user.companyId);
 
   return (
     <html lang="en" data-theme={theme}>
       <body className={`${fontVariables} antialiased`}>
-        <AccountAwareShell theme={theme} badges={badges}>
+        <AccountAwareShell theme={theme} badges={badges} companyName={summary?.name ?? null}>
           {children}
         </AccountAwareShell>
       </body>

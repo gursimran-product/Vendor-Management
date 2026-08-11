@@ -78,6 +78,13 @@
       "when": 1786437476464,
       "tag": "0011_portfolio_sharing",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1786439367120,
+      "tag": "0011_vendor_operational_profile",
+      "breakpoints": true
     }
   ]
 }

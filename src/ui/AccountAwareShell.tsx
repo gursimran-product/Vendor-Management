@@ -1,6 +1,7 @@
 import { VendorSidebar } from "@/ui/nav/VendorSidebar";
 import { BuyerTopNav } from "@/ui/nav/BuyerTopNav";
 import { DemoBanner } from "@/ui/DemoBanner";
+import { companyInitials } from "@/ui/lib/initials";
 import type { NavBadgeCounts } from "@/server/nav-badges";
 
 // Shared body for the routes that resolve theme from session.accountType
@@ -12,10 +13,12 @@ import type { NavBadgeCounts } from "@/server/nav-badges";
 export function AccountAwareShell({
   theme,
   badges,
+  companyName,
   children,
 }: {
   theme: "industry" | "editorial";
   badges: NavBadgeCounts;
+  companyName: string | null;
   children: React.ReactNode;
 }) {
   return (
@@ -28,7 +31,7 @@ export function AccountAwareShell({
         </>
       ) : (
         <>
-          <BuyerTopNav badges={badges} />
+          <BuyerTopNav badges={badges} initials={companyInitials(companyName)} />
           <main>{children}</main>
         </>
       )}

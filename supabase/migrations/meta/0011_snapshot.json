@@ -1,6 +1,6 @@
 {
-  "id": "06641173-61fa-48b7-a07f-af8678c2d7d3",
-  "prevId": "1715f0d5-da7a-40d0-a16e-dac138f4bf83",
+  "id": "c4ab2549-2e05-4935-a762-a5165506210f",
+  "prevId": "06641173-61fa-48b7-a07f-af8678c2d7d3",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -864,6 +864,62 @@
           "primaryKey": false,
           "notNull": false
         },
+        "about_text": {
+          "name": "about_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "founded_year": {
+          "name": "founded_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "employee_range_label": {
+          "name": "employee_range_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monthly_capacity_qty": {
+          "name": "monthly_capacity_qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monthly_capacity_unit": {
+          "name": "monthly_capacity_unit",
+          "type": "quantity_unit",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "moq_qty": {
+          "name": "moq_qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "moq_unit": {
+          "name": "moq_unit",
+          "type": "quantity_unit",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lead_time_min_days": {
+          "name": "lead_time_min_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lead_time_max_days": {
+          "name": "lead_time_max_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "published_at": {
           "name": "published_at",
           "type": "timestamp with time zone",
@@ -944,6 +1000,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'missing'"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",
@@ -1924,6 +1986,17 @@
         "photo",
         "catalogue",
         "link"
+      ]
+    },
+    "public.quantity_unit": {
+      "name": "quantity_unit",
+      "schema": "public",
+      "values": [
+        "pcs",
+        "yds",
+        "units",
+        "kg",
+        "sets"
       ]
     },
     "public.staff_role": {
