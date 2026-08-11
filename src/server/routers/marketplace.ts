@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { users, companies } from "@/db/schema";
 import { writeAudit } from "@/db/audit";
 import { hashPassword } from "@/auth/marketplace";
+import { serverEnv } from "@/env";
 
 const signupInput = z.object({
   fullName: z.string().min(2).max(200),
@@ -26,6 +27,12 @@ const signupInput = z.object({
 // actually establishes the session; this procedure never issues one
 // itself.
 export const authRouter = router({
+  // V1's Google button reads this instead of a NEXT_PUBLIC_* env var —
+  // one source of truth (serverEnv), no risk of the client-visible flag
+  // drifting out of sync with whether the provider is actually in
+  // src/auth/marketplace.ts's providers array.
+  googleEnabled: procedure.meta({ policy: "public" }).query(() => Boolean(serverEnv.GOOGLE_CLIENT_ID && serverEnv.GOOGLE_CLIENT_SECRET)),
+
   session: procedure.meta({ policy: "authed" }).query(({ ctx }) => ({
     userId: ctx.userId,
     companyId: ctx.companyId,

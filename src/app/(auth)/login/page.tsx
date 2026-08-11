@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button, Field, Input, Banner } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
+import { startGoogleSignIn } from "@/auth/actions";
 
 type IntendedRole = "vendor" | "buyer";
 type Mode = "signin" | "signup";
@@ -36,6 +37,30 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  useEffect(() => {
+    trpc.auth.googleEnabled.query().then(setGoogleEnabled);
+  }, []);
+
+  async function handleGoogleClick() {
+    setError(null);
+    setGoogleBusy(true);
+    try {
+      await startGoogleSignIn(role);
+    } catch (err) {
+      // Auth.js's signIn() completes by throwing Next.js's internal
+      // redirect signal — on both success (→ redirectTo) and rejection
+      // (→ Auth.js's own error page, e.g. a tampered role-fork cookie
+      // or an account-type collision). That must propagate for the
+      // navigation to happen; only a genuine exception belongs in the
+      // banner below.
+      if (err instanceof Error && err.message.startsWith("NEXT_REDIRECT")) throw err;
+      setError(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
+      setGoogleBusy(false);
+    }
+  }
 
   async function afterSignIn() {
     if (role === "buyer") {
@@ -146,9 +171,15 @@ export default function LoginPage() {
         <span className="h-px flex-1 bg-[var(--hairline)]" />
       </div>
 
-      <Button type="button" variant="secondary" disabled title="Google sign-in is disabled in this demo build">
-        Continue with Google (demo — disabled)
-      </Button>
+      {googleEnabled ? (
+        <Button type="button" variant="secondary" onClick={handleGoogleClick} disabled={googleBusy}>
+          {googleBusy ? "Redirecting to Google…" : "Continue with Google"}
+        </Button>
+      ) : (
+        <Button type="button" variant="secondary" disabled title="No Google OAuth client is configured for this environment">
+          Continue with Google (not configured)
+        </Button>
+      )}
     </div>
   );
 }
