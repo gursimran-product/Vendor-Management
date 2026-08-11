@@ -9,3 +9,4 @@ export * from "./audit";
 export * from "./uploads";
 export * from "./rate-limit";
 export * from "./idempotency";
+export * from "./settings";

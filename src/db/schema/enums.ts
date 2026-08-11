@@ -70,3 +70,20 @@ export const uploadBucketEnum = pgEnum("upload_bucket", ["documents", "portfolio
 // build, not this task's — see IMPLEMENTATION_PLAN.md T-0.12 vs T-1.6
 // Build lines.
 export const uploadStatusEnum = pgEnum("upload_status", ["pending", "completed"]);
+
+// ERD.md §2.2 — the 13 document types, verbatim.
+export const documentTypeEnum = pgEnum("document_type", [
+  "gst_certificate",
+  "pan_card",
+  "coi_mca",
+  "udyam_msme",
+  "factory_license",
+  "iec_code",
+  "cancelled_cheque",
+  "address_proof",
+  "epfo_esic",
+  "itr_ack",
+  "sedex_smeta",
+  "iso_9001",
+  "other",
+]);
