@@ -4,7 +4,7 @@ import { router, throwDomainError } from "../trpc";
 import { procedure } from "../procedure";
 import { db } from "@/db/client";
 import { uploads } from "@/db/schema";
-import { createUploadIntent } from "@/integrations/storage";
+import { createUploadIntent, signDownloadUrl } from "@/integrations/storage";
 import { UPLOAD_INTENT_TTL_SECONDS, type StorageBucket } from "@/integrations/storage/buckets";
 
 const intentInput = z.object({
@@ -94,5 +94,27 @@ export const uploadsRouter = router({
         .where(eq(uploads.id, input.uploadId));
 
       return { uploadId: row.id, bucket: row.bucket, storageKey: row.storageKey };
+    }),
+
+  // V8 "View" / V7 portfolio thumbnails — a signed GET for a file this
+  // company already owns. Ownership check here is the same shape as
+  // `complete`'s; signDownloadUrl still separately refuses a
+  // `documents`-bucket key for a buyer accountType (layer 3, §3.1) even
+  // though no buyer ever owns a row that would reach that branch.
+  signDownload: procedure
+    .meta({ policy: "authed" })
+    .input(z.object({ uploadId: z.uuid() }))
+    .query(async ({ ctx, input }) => {
+      const [row] = await db.select().from(uploads).where(eq(uploads.id, input.uploadId)).limit(1);
+      if (!row || row.companyId !== ctx.companyId) {
+        throwDomainError("FORBIDDEN", "This file was not issued to your company.");
+      }
+      const { url, expiresAt } = await signDownloadUrl(
+        { userId: ctx.userId, accountType: ctx.accountType, email: ctx.email },
+        row.bucket,
+        row.storageKey,
+        row.originalFilename,
+      );
+      return { url, expiresAt };
     }),
 });

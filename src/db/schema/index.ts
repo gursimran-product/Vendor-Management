@@ -16,3 +16,5 @@ export * from "./verification";
 export * from "./relationships";
 export * from "./messaging";
 export * from "./disputes";
+export * from "./portfolio";
+export * from "./share-links";

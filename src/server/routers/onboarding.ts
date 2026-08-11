@@ -93,13 +93,29 @@ export const onboardingRouter = router({
 
   requiredDocuments: procedure.meta({ policy: "vendor:viewProfile" }).query(async ({ ctx }) => {
     const required = await loadRequiredDocuments(ctx.companyId!);
-    const existing = await db.select().from(documents).where(eq(documents.companyId, ctx.companyId!));
+    const existing = await db
+      .select({
+        documentType: documents.documentType,
+        status: documents.status,
+        uploadId: documents.uploadId,
+        fileName: uploads.originalFilename,
+        byteSize: uploads.byteSize,
+      })
+      .from(documents)
+      .leftJoin(uploads, eq(uploads.id, documents.uploadId))
+      .where(eq(documents.companyId, ctx.companyId!));
     const byType = new Map(existing.map((d) => [d.documentType, d]));
-    return required.map((documentType) => ({
-      documentType,
-      label: DOCUMENT_LABELS[documentType],
-      status: byType.get(documentType)?.status ?? "missing",
-    }));
+    return required.map((documentType) => {
+      const row = byType.get(documentType);
+      return {
+        documentType,
+        label: DOCUMENT_LABELS[documentType],
+        status: row?.status ?? "missing",
+        uploadId: row?.uploadId ?? null,
+        fileName: row?.fileName ?? null,
+        byteSize: row?.byteSize ?? null,
+      };
+    });
   }),
 
   markDocumentUploaded: procedure

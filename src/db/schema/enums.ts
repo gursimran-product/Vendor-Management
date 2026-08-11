@@ -120,3 +120,13 @@ export const disputeStatusEnum = pgEnum("dispute_status", [
 ]);
 
 export const disputeOutcomeEnum = pgEnum("dispute_outcome", ["buyer_favour", "vendor_favour", "partial", "no_action"]);
+
+// V7 "Portfolio & catalogue" — a photo/catalogue item always carries an
+// upload (documents/portfolio bucket); a link item never does.
+export const portfolioItemKindEnum = pgEnum("portfolio_item_kind", ["photo", "catalogue", "link"]);
+
+// V6/V7 "Past companies & work history" — demo-light, vendor-entered
+// only. The full model (buyer-confirmed, feeding the trust score's
+// on-time-delivery component per OI-1) is out of scope for this pass;
+// see src/core/trust/score.ts.
+export const workHistoryStatusEnum = pgEnum("work_history_status", ["completed", "in_progress"]);

@@ -9,6 +9,7 @@ import { disputes } from "../schema/disputes";
 import { hashPassword } from "@/auth/password";
 import { requiredDocuments, type VendorCategory, type DocumentType } from "@/core/verification/requirements";
 import { approveCase, rejectCase } from "@/server/demo-control";
+import { storageAdmin } from "@/integrations/storage/client";
 
 // T-6.6, demo-light: a handful of fixtures spanning every verification
 // outcome and the messaging/dispute loops, so the app is explorable the
@@ -55,20 +56,39 @@ async function makeBuyer(opts: { name: string; ownerEmail: string; ownerName: st
   return { company, owner };
 }
 
+// A minimal but genuinely valid single-page PDF — small enough to
+// inline, real enough that a browser's built-in PDF viewer opens it
+// instead of showing a "can't display" error. Used only for seed
+// fixtures; a real upload's bytes come from the vendor's own file.
+const PLACEHOLDER_PDF = Buffer.from(
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
+    "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 150]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj\n" +
+    "4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n" +
+    "5 0 obj<</Length 74>>stream\nBT /F1 14 Tf 20 100 Td (TrustBridge demo document — synthetic data only) Tj ET\nendstream endobj\n" +
+    "trailer<</Root 1 0 R>>",
+  "utf-8",
+);
+
 async function submitVendorForVerification(companyId: string, categories: VendorCategory[]) {
   const rules = await db.select().from(categoryDocumentRules);
   const required = requiredDocuments(categories, rules);
 
   for (const documentType of required) {
+    const storageKey = `${companyId}/seed-${documentType}.pdf`;
+    const { error: uploadErr } = await storageAdmin
+      .from("documents")
+      .upload(storageKey, PLACEHOLDER_PDF, { contentType: "application/pdf", upsert: true });
+    if (uploadErr) throw new Error(`Failed to seed storage object for ${documentType}: ${uploadErr.message}`);
+
     const [upload] = await db
       .insert(uploads)
       .values({
         companyId,
         bucket: "documents",
-        storageKey: `${companyId}/seed-${documentType}.pdf`,
+        storageKey,
         originalFilename: `${documentType}.pdf`,
         mimeType: "application/pdf",
-        byteSize: 12345,
+        byteSize: PLACEHOLDER_PDF.byteLength,
         status: "completed",
         uploadedBy: (await firstUserFor(companyId)).id,
         intentExpiresAt: new Date(Date.now() + 5 * 60_000),

@@ -30,6 +30,12 @@ export const AUDIT_TEMPLATES = {
     `${ctx.companyName} was rejected: ${ctx.reason}`,
   "dispute.decided": (ctx: { orderReference: string; outcome: string }) =>
     `Dispute for order ${ctx.orderReference} decided: ${ctx.outcome}`,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature shape must match every other template's (ctx) => string
+  "profile.share_link_created": (ctx: Record<string, never>) => `A public share link was created for this profile`,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- see above
+  "auth.password_changed": (ctx: Record<string, never>) => `Password was changed`,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- see above
+  "profile.account_deactivated": (ctx: Record<string, never>) => `Account was deactivated`,
 } satisfies Record<string, (ctx: never) => string>;
 
 export function composeSummary<T extends AuditEventType>(
