@@ -139,7 +139,7 @@ export default function TrustProfilePage() {
         </Banner>
       )}
 
-      <div className="flex gap-6">
+      <div className="flex flex-col gap-6 md:flex-row">
         <div className="min-w-0 flex-1 rounded-[var(--radius)] border border-[var(--hairline)] p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -235,7 +235,7 @@ export default function TrustProfilePage() {
           </div>
         </div>
 
-        <div className="flex w-72 shrink-0 flex-col gap-4">
+        <div className="flex w-full flex-col gap-4 md:w-72 md:shrink-0">
           <div className="rounded-[var(--radius)] border border-[var(--hairline)] p-5">
             <div className="mb-1 flex items-baseline justify-between">
               <span className="text-sm font-semibold text-[var(--text)]">Trust score</span>

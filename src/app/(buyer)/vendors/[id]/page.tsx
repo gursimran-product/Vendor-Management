@@ -142,7 +142,7 @@ export default function VendorProfilePage() {
   const photos = profile.portfolio.filter((p) => p.kind === "photo");
 
   return (
-    <div className="mx-auto flex max-w-[1200px] gap-7 px-12 py-10">
+    <div className="mx-auto flex max-w-[1200px] flex-col gap-7 px-4 py-8 sm:px-6 md:flex-row md:px-12 md:py-10">
       <div className="min-w-0 flex-1">
         {justAdded && (
           <div className="mb-5 flex items-center gap-3 rounded-2xl bg-[var(--surface)] px-5.5 py-4 text-sm shadow-[0_4px_16px_rgba(23,19,15,.06)]">
@@ -253,7 +253,7 @@ export default function VendorProfilePage() {
         )}
       </div>
 
-      <div className="w-[300px] shrink-0">
+      <div className="w-full md:w-[300px] md:shrink-0">
         <div className="mb-4.5 rounded-[20px] bg-[var(--surface)] p-6 shadow-[0_4px_16px_rgba(23,19,15,.05)]">
           <div className="mb-1 flex items-baseline justify-between">
             <span className="text-sm font-bold text-[var(--text)]">Trust score</span>

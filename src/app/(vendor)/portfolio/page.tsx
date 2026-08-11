@@ -147,7 +147,7 @@ export default function PortfolioPage() {
       <section>
         <h2 className="mb-1 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Photos of past work</h2>
         <p className="mb-3 text-xs text-[var(--text)] opacity-55">Finished garments, factory floor, fabric swatches.</p>
-        <div className="grid grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
           {photos.map((p) => (
             <div key={p.id} className="group relative aspect-square overflow-hidden rounded-[var(--radius)] border border-[var(--hairline)] bg-[var(--surface)]">
               {p.uploadId && photoUrls[p.uploadId] && (
@@ -212,7 +212,7 @@ export default function PortfolioPage() {
             </div>
           ))}
         </div>
-        <form onSubmit={handleAddHistory} className="grid grid-cols-4 items-end gap-2">
+        <form onSubmit={handleAddHistory} className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 md:grid-cols-4">
           <Field label="Company" htmlFor="clientName">
             <Input id="clientName" required value={clientName} onChange={(e) => setClientName(e.target.value)} />
           </Field>
@@ -225,7 +225,7 @@ export default function PortfolioPage() {
           <Button type="submit" variant="secondary" size="sm">
             Add
           </Button>
-          <div className="col-span-4 -mt-1">
+          <div className="col-span-full -mt-1">
             <Select
               id="historyStatus"
               value={status}
@@ -257,7 +257,7 @@ export default function PortfolioPage() {
             </div>
           ))}
         </div>
-        <form onSubmit={handleAddLink} className="grid grid-cols-[180px_1fr_auto] items-end gap-2">
+        <form onSubmit={handleAddLink} className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[180px_1fr_auto]">
           <Field label="Label" htmlFor="linkLabel">
             <Input id="linkLabel" required placeholder="e.g. Instagram" value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} />
           </Field>

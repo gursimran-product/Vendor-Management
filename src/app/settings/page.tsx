@@ -92,7 +92,7 @@ export default function SettingsPage() {
       <section>
         <h2 className="mb-3 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Account</h2>
         <form onSubmit={handleAccountSubmit} className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Full name" htmlFor="fullName">
               <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your name" />
             </Field>
@@ -114,7 +114,7 @@ export default function SettingsPage() {
       <section className="border-t border-[var(--hairline)] pt-6">
         <h2 className="mb-3 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Login &amp; security</h2>
         <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Current password" htmlFor="currentPassword">
               <Input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
             </Field>
@@ -163,7 +163,7 @@ export default function SettingsPage() {
 
       <section className="border-t border-[var(--hairline)] pt-6">
         <h2 className="mb-2 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Danger zone</h2>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-md text-xs text-[var(--text)] opacity-60">
             Deactivating hides your profile from buyers and pauses all checks. You can reactivate any time.
           </p>

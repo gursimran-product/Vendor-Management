@@ -61,7 +61,7 @@ function DiscoverInner() {
 
   return (
     <div className="flex flex-col">
-      <div className="bg-[var(--dark-surface)] px-12 py-14">
+      <div className="bg-[var(--dark-surface)] px-6 py-10 sm:px-12 sm:py-14">
         <h1 className="mb-3 max-w-2xl [font-family:var(--font-display)] text-4xl font-black leading-tight text-[var(--bg)] sm:text-5xl">
           Discover verified apparel vendors.
         </h1>
@@ -83,7 +83,7 @@ function DiscoverInner() {
         </div>
       </div>
 
-      <div className="px-12 pt-9">
+      <div className="px-6 pt-9 sm:px-12">
         <div className="mb-8">
           <div className="mb-4 [font-family:var(--font-display)] text-lg font-bold text-[var(--text)]">Popular categories</div>
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-6">

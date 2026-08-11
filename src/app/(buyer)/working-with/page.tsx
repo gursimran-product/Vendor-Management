@@ -75,7 +75,7 @@ export default function WorkingWithPage() {
   if (vendors === null) return <p className="p-10 text-sm text-[var(--text)] opacity-60">Loading…</p>;
 
   return (
-    <div className="mx-auto max-w-[1020px] px-12 py-10">
+    <div className="mx-auto max-w-[1020px] px-4 py-8 sm:px-12 sm:py-10">
       <h1 className="mb-5.5 [font-family:var(--font-display)] text-[32px] font-black text-[var(--text)]">Manage vendors</h1>
 
       <div className="mb-6 flex gap-2.5">
@@ -90,8 +90,8 @@ export default function WorkingWithPage() {
       {vendors.length === 0 ? (
         <EmptyState title="Not working with any vendors yet" description="Start working with a vendor from their profile to see them here." />
       ) : (
-        <div className="overflow-hidden rounded-[20px] bg-[var(--surface)] shadow-[0_4px_16px_rgba(23,19,15,.05)]">
-          <table className="w-full border-collapse text-sm">
+        <div className="overflow-x-auto rounded-[20px] bg-[var(--surface)] shadow-[0_4px_16px_rgba(23,19,15,.05)]">
+          <table className="w-full min-w-[480px] border-collapse text-sm">
             <thead>
               <tr>
                 <th className="border-b border-[var(--hairline)] px-5 py-4 text-left text-[11px] uppercase tracking-wide text-[var(--text)] opacity-45">Vendor</th>
