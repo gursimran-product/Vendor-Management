@@ -33,7 +33,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <Comp
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center gap-2 font-[var(--font-body)] font-medium transition-colors",
+          "inline-flex items-center justify-center gap-2 [font-family:var(--font-body)] font-medium transition-colors",
           "rounded-[var(--radius-pill,var(--radius))]",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
           "disabled:opacity-50 disabled:pointer-events-none",

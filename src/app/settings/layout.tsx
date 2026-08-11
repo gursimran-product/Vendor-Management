@@ -23,8 +23,8 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   const badges = await getNavBadgeCounts(session.user.companyId);
 
   return (
-    <html lang="en" data-theme={theme}>
-      <body className={`${fontVariables} antialiased`}>
+    <html lang="en" data-theme={theme} className={fontVariables}>
+      <body className="antialiased">
         <AccountAwareShell theme={theme} badges={badges} companyName={summary?.name ?? null}>
           {children}
         </AccountAwareShell>

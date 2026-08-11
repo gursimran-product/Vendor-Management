@@ -20,7 +20,7 @@ export function Field({ label, htmlFor, description, error, required, children, 
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label.Root htmlFor={htmlFor} className="text-sm font-medium text-[var(--text)] font-[var(--font-body)]">
+      <Label.Root htmlFor={htmlFor} className="text-sm font-medium text-[var(--text)] [font-family:var(--font-body)]">
         {label}
         {required && (
           <span aria-hidden="true" className="text-[var(--accent-ink)]">

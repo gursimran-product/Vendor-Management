@@ -29,7 +29,7 @@ export function VendorSidebar({ badges }: { badges: NavBadgeCounts }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center justify-between rounded-[var(--radius)] px-3 py-2.5 text-sm font-medium font-[var(--font-body)]",
+                "flex items-center justify-between rounded-[var(--radius)] px-3 py-2.5 text-sm font-medium [font-family:var(--font-body)]",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
                 active ? "bg-[var(--accent-tint,var(--bg))] text-[var(--accent-deep,var(--accent-ink))]" : "text-[var(--text)] hover:bg-[var(--bg)]",
               )}
@@ -54,7 +54,7 @@ export function VendorSidebar({ badges }: { badges: NavBadgeCounts }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium font-[var(--font-body)]",
+                "relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium [font-family:var(--font-body)]",
                 active ? "text-[var(--accent-ink)]" : "text-[var(--text)] opacity-70",
               )}
             >

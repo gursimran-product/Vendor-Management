@@ -16,7 +16,7 @@ export function TabsTrigger({ className, ...props }: React.ComponentPropsWithout
   return (
     <RadixTabs.Trigger
       className={cn(
-        "px-4 py-2.5 text-sm font-medium text-[var(--text)] font-[var(--font-body)] opacity-60",
+        "px-4 py-2.5 text-sm font-medium text-[var(--text)] [font-family:var(--font-body)] opacity-60",
         "border-b-2 border-transparent -mb-px transition-colors",
         "data-[state=active]:opacity-100 data-[state=active]:border-[var(--accent)]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",

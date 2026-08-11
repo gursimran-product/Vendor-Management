@@ -30,7 +30,7 @@ export function ModalContent({ title, description, className, children, ...props
         )}
         {...props}
       >
-        <Dialog.Title className="text-xl font-semibold text-[var(--text)] font-[var(--font-display)]">
+        <Dialog.Title className="text-xl font-semibold text-[var(--text)] [font-family:var(--font-display)]">
           {title}
         </Dialog.Title>
         {description ? (

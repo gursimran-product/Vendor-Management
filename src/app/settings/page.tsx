@@ -87,10 +87,10 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8 p-6">
-      <h1 className="font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">Settings</h1>
+      <h1 className="[font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">Settings</h1>
 
       <section>
-        <h2 className="mb-3 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Account</h2>
+        <h2 className="mb-3 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Account</h2>
         <form onSubmit={handleAccountSubmit} className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Full name" htmlFor="fullName">
@@ -112,7 +112,7 @@ export default function SettingsPage() {
       </section>
 
       <section className="border-t border-[var(--hairline)] pt-6">
-        <h2 className="mb-3 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Login &amp; security</h2>
+        <h2 className="mb-3 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Login &amp; security</h2>
         <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Current password" htmlFor="currentPassword">
@@ -131,7 +131,7 @@ export default function SettingsPage() {
       </section>
 
       <section className="border-t border-[var(--hairline)] pt-6">
-        <h2 className="mb-3 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Team access</h2>
+        <h2 className="mb-3 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Team access</h2>
         <div className="flex items-center justify-between border-b border-[var(--hairline)] py-2.5 last:border-b-0">
           <div>
             <div className="text-sm font-medium text-[var(--text)]">{session?.email ?? "…"}</div>
@@ -142,7 +142,7 @@ export default function SettingsPage() {
       </section>
 
       <section className="border-t border-[var(--hairline)] pt-6">
-        <h2 className="mb-3 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Notifications</h2>
+        <h2 className="mb-3 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Notifications</h2>
         <p className="mb-3 text-xs text-[var(--text)] opacity-55">
           Notifications are turned off in this demo — every update appears in the app.
         </p>
@@ -162,7 +162,7 @@ export default function SettingsPage() {
       </section>
 
       <section className="border-t border-[var(--hairline)] pt-6">
-        <h2 className="mb-2 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Danger zone</h2>
+        <h2 className="mb-2 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Danger zone</h2>
         <div className="flex items-center justify-between gap-4">
           <p className="max-w-md text-xs text-[var(--text)] opacity-60">
             Deactivating hides your profile from buyers and pauses all checks. You can reactivate any time.

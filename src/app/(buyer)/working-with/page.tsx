@@ -76,7 +76,7 @@ export default function WorkingWithPage() {
 
   return (
     <div className="mx-auto max-w-[1020px] px-12 py-10">
-      <h1 className="mb-5.5 font-[var(--font-display)] text-[32px] font-black text-[var(--text)]">Manage vendors</h1>
+      <h1 className="mb-5.5 [font-family:var(--font-display)] text-[32px] font-black text-[var(--text)]">Manage vendors</h1>
 
       <div className="mb-6 flex gap-2.5">
         <Link href="/bookmarked" className="rounded-[var(--radius-pill)] border-[1.5px] border-[var(--hairline)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] opacity-70">
@@ -104,7 +104,7 @@ export default function WorkingWithPage() {
                 const openDispute = openDisputesByVendor.get(v.companyId);
                 return (
                   <tr key={v.companyId} className="border-b border-[var(--hairline)] last:border-b-0">
-                    <td className="px-5 py-4 font-[var(--font-display)] font-bold text-[var(--text)]">
+                    <td className="px-5 py-4 [font-family:var(--font-display)] font-bold text-[var(--text)]">
                       <Link href={`/vendors/${v.companyId}`}>{v.name}</Link>
                     </td>
                     <td className="px-5 py-4">

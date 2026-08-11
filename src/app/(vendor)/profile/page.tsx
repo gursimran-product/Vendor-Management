@@ -144,7 +144,7 @@ export default function TrustProfilePage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">{profile.name}</h1>
+                <h1 className="[font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">{profile.name}</h1>
                 {profile.verification && (
                   <StatusChip
                     status={profile.verification.status as StatusValue}
@@ -175,7 +175,7 @@ export default function TrustProfilePage() {
 
           <form onSubmit={handleSaveOperationalProfile} className="mt-6 flex flex-col gap-5 border-t border-[var(--hairline)] pt-5">
             <div>
-              <h2 className="mb-2 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">About</h2>
+              <h2 className="mb-2 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">About</h2>
               <Textarea
                 aria-label="About your company"
                 rows={3}
@@ -187,7 +187,7 @@ export default function TrustProfilePage() {
             </div>
 
             <div>
-              <h2 className="mb-3 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Operational capabilities</h2>
+              <h2 className="mb-3 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Operational capabilities</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Field label="Founded year" htmlFor="foundedYear">
                   <Input id="foundedYear" type="number" min={1900} max={2100} value={foundedYear} onChange={(e) => setFoundedYear(e.target.value)} />
@@ -226,7 +226,7 @@ export default function TrustProfilePage() {
 
           <div className="mt-6 border-t border-[var(--hairline)] pt-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Client portfolio</h2>
+              <h2 className="[font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Client portfolio</h2>
               <Link href="/portfolio" className="text-sm font-medium text-[var(--accent)]">
                 Manage portfolio &rarr;
               </Link>
@@ -239,9 +239,9 @@ export default function TrustProfilePage() {
           <div className="rounded-[var(--radius)] border border-[var(--hairline)] p-5">
             <div className="mb-1 flex items-baseline justify-between">
               <span className="text-sm font-semibold text-[var(--text)]">Trust score</span>
-              <span className="font-[var(--font-heading)] text-xl font-semibold text-[var(--accent)]">
+              <span className="[font-family:var(--font-display)] text-xl font-semibold text-[var(--accent)]">
                 {profile.trustScore.total}
-                <span className="font-[var(--font-body)] text-xs font-normal opacity-50"> /100</span>
+                <span className="[font-family:var(--font-body)] text-xs font-normal opacity-50"> /100</span>
               </span>
             </div>
             <p className="mb-3 text-xs text-[var(--text)] opacity-55">Improves with verification, buyer recommendations and delivery history.</p>

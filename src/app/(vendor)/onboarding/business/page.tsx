@@ -57,7 +57,7 @@ export default function BusinessDomainPage() {
       <div>
         <p className="text-sm text-[var(--text)] opacity-60">Step 1 of 2</p>
         <ProgressBar value={1} max={2} label="Onboarding progress: step 1 of 2" className="mt-2" />
-        <h1 className="mt-4 font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">Your business</h1>
+        <h1 className="mt-4 [font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">Your business</h1>
         <p className="mt-1 text-sm text-[var(--text)] opacity-70">Tell us what you make and where you&apos;re based.</p>
       </div>
 

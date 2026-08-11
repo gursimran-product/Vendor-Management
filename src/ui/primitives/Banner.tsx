@@ -22,7 +22,7 @@ export function Banner({ tone = "info", children, className }: BannerProps) {
     <div
       role="status"
       className={cn(
-        "flex items-center gap-2 border px-4 py-3 text-sm font-[var(--font-body)]",
+        "flex items-center gap-2 border px-4 py-3 text-sm [font-family:var(--font-body)]",
         TONE_CLASSES[tone],
         className,
       )}

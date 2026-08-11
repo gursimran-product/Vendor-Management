@@ -136,7 +136,7 @@ export default function PortfolioPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
       <div>
-        <h1 className="font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">Portfolio &amp; catalogue</h1>
+        <h1 className="[font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">Portfolio &amp; catalogue</h1>
         <p className="mt-1 text-sm text-[var(--text)] opacity-65">
           Show buyers your past work — photos, catalogue files and links to profiles you already keep elsewhere. This appears on your trust profile once verification clears.
         </p>
@@ -145,7 +145,7 @@ export default function PortfolioPage() {
       {error && <Banner tone="attention">{error}</Banner>}
 
       <section>
-        <h2 className="mb-1 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Photos of past work</h2>
+        <h2 className="mb-1 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Photos of past work</h2>
         <p className="mb-3 text-xs text-[var(--text)] opacity-55">Finished garments, factory floor, fabric swatches.</p>
         <div className="grid grid-cols-5 gap-3">
           {photos.map((p) => (
@@ -173,7 +173,7 @@ export default function PortfolioPage() {
       </section>
 
       <section className="border-t border-[var(--hairline)] pt-6">
-        <h2 className="mb-1 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Catalogue files</h2>
+        <h2 className="mb-1 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Catalogue files</h2>
         <p className="mb-3 text-xs text-[var(--text)] opacity-55">PDF lookbooks or product catalogues buyers can download from your profile.</p>
         <div className="flex flex-col">
           {catalogues.map((c) => (
@@ -194,7 +194,7 @@ export default function PortfolioPage() {
       </section>
 
       <section className="border-t border-[var(--hairline)] pt-6">
-        <h2 className="mb-1 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Past companies &amp; work history</h2>
+        <h2 className="mb-1 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Past companies &amp; work history</h2>
         <p className="mb-3 text-xs text-[var(--text)] opacity-55">Where you&apos;ve worked and what you delivered — shown to buyers to build confidence.</p>
         <div className="mb-3 flex flex-col gap-2">
           {history.map((h) => (
@@ -240,7 +240,7 @@ export default function PortfolioPage() {
       </section>
 
       <section className="border-t border-[var(--hairline)] pt-6">
-        <h2 className="mb-1 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Links to your work</h2>
+        <h2 className="mb-1 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Links to your work</h2>
         <p className="mb-3 text-xs text-[var(--text)] opacity-55">Optional — point buyers to portfolios, galleries or storefronts you already maintain elsewhere.</p>
         <div className="mb-3 flex flex-col gap-2">
           {links.map((l) => (

@@ -21,8 +21,8 @@ export default async function VendorLayout({ children }: { children: React.React
   const badges = await getNavBadgeCounts(session?.user.companyId ?? null);
 
   return (
-    <html lang="en" data-theme="industry">
-      <body className={`${fontVariables} antialiased`}>
+    <html lang="en" data-theme="industry" className={fontVariables}>
+      <body className="antialiased">
         <DemoBanner />
         <VendorSidebar badges={badges} />
         <main className="pb-16 md:pb-0 md:pl-[216px]">{children}</main>

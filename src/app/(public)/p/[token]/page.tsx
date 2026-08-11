@@ -40,7 +40,7 @@ export default function SharedProfilePage({ params }: { params: Promise<{ token:
     <div className="flex flex-col gap-6">
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-[var(--accent)]">Verified vendor profile</p>
-        <h1 className="mt-1 font-[var(--font-heading)] text-3xl font-semibold text-[var(--text)]">{profile.name}</h1>
+        <h1 className="mt-1 [font-family:var(--font-display)] text-3xl font-semibold text-[var(--text)]">{profile.name}</h1>
         <p className="mt-1 text-sm text-[var(--text)] opacity-65">
           {profile.city}, {profile.state}
         </p>
@@ -57,7 +57,7 @@ export default function SharedProfilePage({ params }: { params: Promise<{ token:
       {profile.verification ? (
         <div className="rounded-[var(--radius)] border border-[var(--hairline)] p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Verification</h2>
+            <h2 className="[font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Verification</h2>
             <StatusChip status={profile.verification.status as StatusValue} label="Verified" />
           </div>
           <div className="flex flex-col gap-2">

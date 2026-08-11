@@ -62,30 +62,30 @@ function DiscoverInner() {
   return (
     <div className="flex flex-col">
       <div className="bg-[var(--dark-surface)] px-12 py-14">
-        <h1 className="mb-3 max-w-2xl font-[var(--font-display)] text-4xl font-black leading-tight text-[var(--bg)] sm:text-5xl">
+        <h1 className="mb-3 max-w-2xl [font-family:var(--font-display)] text-4xl font-black leading-tight text-[var(--bg)] sm:text-5xl">
           Discover verified apparel vendors.
         </h1>
         <p className="mb-7 max-w-lg text-sm text-[var(--bg)]/65">Every listing here has already cleared GST, PAN, incorporation and bank checks.</p>
         <div className="flex flex-wrap gap-3.5">
           <div className="rounded-[var(--radius-pill)] bg-[var(--accent)] px-5 py-2.5 text-[var(--bg)]">
-            <span className="font-[var(--font-display)] text-xl font-black">{vendors?.length ?? "…"}</span>{" "}
+            <span className="[font-family:var(--font-display)] text-xl font-black">{vendors?.length ?? "…"}</span>{" "}
             <span className="text-xs opacity-85">verified vendors</span>
           </div>
           <div className="rounded-[var(--radius-pill)] bg-white/10 px-5 py-2.5 text-[var(--bg)]">
-            <span className="font-[var(--font-display)] text-xl font-black">
+            <span className="[font-family:var(--font-display)] text-xl font-black">
               {new Set(vendors?.flatMap((v) => v.categories)).size || "…"}
             </span>{" "}
             <span className="text-xs opacity-70">categories</span>
           </div>
           <div className="rounded-[var(--radius-pill)] bg-white/10 px-5 py-2.5 text-[var(--bg)]">
-            <span className="font-[var(--font-display)] text-xl font-black">0</span> <span className="text-xs opacity-70">documents you chase</span>
+            <span className="[font-family:var(--font-display)] text-xl font-black">0</span> <span className="text-xs opacity-70">documents you chase</span>
           </div>
         </div>
       </div>
 
       <div className="px-12 pt-9">
         <div className="mb-8">
-          <div className="mb-4 font-[var(--font-display)] text-lg font-bold text-[var(--text)]">Popular categories</div>
+          <div className="mb-4 [font-family:var(--font-display)] text-lg font-bold text-[var(--text)]">Popular categories</div>
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-6">
             {popularCategories.map((c) => (
               <button
@@ -157,7 +157,7 @@ function DiscoverInner() {
                     </span>
                   </div>
                   <div className="p-4.5">
-                    <div className="mb-1 font-[var(--font-display)] text-base font-bold text-[var(--text)]">{v.name}</div>
+                    <div className="mb-1 [font-family:var(--font-display)] text-base font-bold text-[var(--text)]">{v.name}</div>
                     <div className="mb-3 text-xs text-[var(--text)] opacity-55">
                       {v.categories.map((c) => CATEGORY_LABEL[c]).join(" · ")} · {v.city}, {v.state}
                     </div>

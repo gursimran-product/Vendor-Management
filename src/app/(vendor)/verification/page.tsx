@@ -66,7 +66,7 @@ export default function VerificationPage() {
     <div className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <h1 className="font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">Verification status</h1>
+          <h1 className="[font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">Verification status</h1>
           <StatusChip status={data.status as StatusValue} label={CASE_STATUS_LABEL[data.status]} />
         </div>
         <p className="text-sm text-[var(--text)] opacity-70">

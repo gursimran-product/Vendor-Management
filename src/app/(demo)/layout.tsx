@@ -14,8 +14,8 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
   if (clientEnv.NEXT_PUBLIC_DEMO_CONTROL !== "1") notFound();
 
   return (
-    <html lang="en" data-theme="industry">
-      <body className={`${fontVariables} antialiased`}>{children}</body>
+    <html lang="en" data-theme="industry" className={fontVariables}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

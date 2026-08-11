@@ -21,7 +21,7 @@ export function Tooltip({ content, children, className }: TooltipProps) {
           sideOffset={6}
           className={cn(
             "z-50 rounded-[calc(var(--radius)/2)] bg-[var(--dark-surface,var(--text))] px-2.5 py-1.5",
-            "text-xs text-[var(--dark-chip-text,var(--surface))] font-[var(--font-body)] shadow-md",
+            "text-xs text-[var(--dark-chip-text,var(--surface))] [font-family:var(--font-body)] shadow-md",
             className,
           )}
         >

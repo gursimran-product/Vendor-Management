@@ -24,7 +24,7 @@ export function Select({ options, value, onValueChange, placeholder, disabled, i
         {...aria}
         className={cn(
           "flex h-11 w-full items-center justify-between gap-2 rounded-[var(--radius)]",
-          "border border-[var(--hairline)] bg-[var(--surface)] px-3 text-base text-[var(--text)] font-[var(--font-body)]",
+          "border border-[var(--hairline)] bg-[var(--surface)] px-3 text-base text-[var(--text)] [font-family:var(--font-body)]",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
           "disabled:opacity-50 disabled:pointer-events-none",
           "aria-[invalid=true]:border-[var(--accent-ink)]",
@@ -50,7 +50,7 @@ export function Select({ options, value, onValueChange, placeholder, disabled, i
                 value={option.value}
                 className={cn(
                   "relative flex cursor-pointer select-none items-center rounded-[calc(var(--radius)/2)] px-3 py-2 text-base",
-                  "text-[var(--text)] font-[var(--font-body)] outline-none",
+                  "text-[var(--text)] [font-family:var(--font-body)] outline-none",
                   "data-[highlighted]:bg-[var(--accent-tint,var(--surface))]",
                   "data-[disabled]:opacity-50 data-[disabled]:pointer-events-none",
                 )}

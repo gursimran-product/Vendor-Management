@@ -72,7 +72,7 @@ function DisputesListInner() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">Disputes</h1>
+        <h1 className="[font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">Disputes</h1>
         {accountType === "buyer" && (
           <Button variant="secondary" onClick={() => setShowForm((v) => !v)}>
             Raise a dispute

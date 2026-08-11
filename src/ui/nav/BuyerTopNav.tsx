@@ -37,7 +37,7 @@ export function BuyerTopNav({ badges, initials }: { badges: NavBadgeCounts; init
       aria-label="Primary"
       className="sticky top-0 z-40 flex items-center gap-7 bg-[var(--dark-surface)] px-6 py-3.5 text-[var(--bg)]"
     >
-      <span className="shrink-0 text-lg font-black font-[var(--font-display)]">TrustBridge</span>
+      <span className="shrink-0 text-lg font-black [font-family:var(--font-display)]">TrustBridge</span>
 
       <div className="hidden md:flex md:items-center md:gap-6">
         {links.map((item) => (
@@ -46,7 +46,7 @@ export function BuyerTopNav({ badges, initials }: { badges: NavBadgeCounts; init
             href={item.href}
             aria-current={item.active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 text-sm font-semibold font-[var(--font-body)]",
+              "flex items-center gap-1.5 text-sm font-semibold [font-family:var(--font-body)]",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
               item.active ? "text-[var(--bg)]" : "text-[var(--bg)]/55 hover:text-[var(--bg)]/80",
             )}
@@ -103,7 +103,7 @@ export function BuyerTopNav({ badges, initials }: { badges: NavBadgeCounts; init
                   href={item.href}
                   aria-current={item.active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-[44px] items-center justify-between rounded-[var(--radius)] px-3 text-base font-medium font-[var(--font-body)]",
+                    "flex min-h-[44px] items-center justify-between rounded-[var(--radius)] px-3 text-base font-medium [font-family:var(--font-body)]",
                     item.active ? "bg-[var(--accent-tint)] text-[var(--accent-ink)]" : "text-[var(--text)]",
                   )}
                 >

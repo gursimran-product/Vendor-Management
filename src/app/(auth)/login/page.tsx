@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button, Field, Input, Banner } from "@/ui/primitives";
@@ -11,12 +11,25 @@ type Mode = "signin" | "signup";
 
 // V1/V1b, demo-light single page: "role selector precedes SSO in DOM
 // order" (ERD-AUTH.md FR-AUTH-001 DoD) is the one layout rule this
-// session keeps — the split marketing rail and separate MV1 mobile
-// layout are Phase-1-full polish, not built here.
+// session keeps — the separate MV1 mobile layout is Phase-1-full
+// polish, not built here. The split marketing rail (B1's dark panel
+// with a headline + checklist) *is* built below for the Buyer side,
+// since AuthLayout now actually renders Editorial when this toggle
+// picks Buyer — a static Industry-only rail would have looked wrong
+// the moment that landed.
 export default function LoginPage() {
   const router = useRouter();
   const [role, setRole] = useState<IntendedRole>("vendor");
   const [mode, setMode] = useState<Mode>("signin");
+
+  // AuthLayout's <html data-theme="industry"> is a safe SSR default —
+  // this is the one place in the app a component actively picks the
+  // theme rather than just consuming it, because no session/company
+  // exists yet for a layout to resolve it from server-side (the
+  // mechanism /messages and /disputes use).
+  useEffect(() => {
+    document.documentElement.dataset.theme = role === "buyer" ? "editorial" : "industry";
+  }, [role]);
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
@@ -64,7 +77,7 @@ export default function LoginPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">TrustBridge</h1>
+        <h1 className="[font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">TrustBridge</h1>
         <p className="mt-1 text-sm text-[var(--text)] opacity-70">Document-verified sourcing for apparel manufacturing.</p>
       </div>
 
@@ -76,7 +89,7 @@ export default function LoginPage() {
             type="button"
             aria-pressed={role === r}
             onClick={() => setRole(r)}
-            className={`h-10 flex-1 rounded-[var(--radius)] border text-sm font-medium capitalize transition-colors ${
+            className={`h-10 flex-1 rounded-[var(--radius-pill,var(--radius))] border text-sm font-medium capitalize transition-colors ${
               role === r
                 ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--surface)]"
                 : "border-[var(--hairline)] text-[var(--text)]"

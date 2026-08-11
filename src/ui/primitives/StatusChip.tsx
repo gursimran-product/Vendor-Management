@@ -23,7 +23,7 @@ export function StatusChip({ status, label, className }: StatusChipProps) {
     <span
       data-tone={tone}
       className={cn(
-        "inline-flex items-center rounded-[var(--radius-pill,var(--radius))] px-2.5 py-1 text-sm font-medium font-[var(--font-body)]",
+        "inline-flex items-center rounded-[var(--radius-pill,var(--radius))] px-2.5 py-1 text-sm font-medium [font-family:var(--font-body)]",
         "bg-[var(--tone-bg)] text-[var(--tone-text)] border border-[var(--tone-border,transparent)]",
         className,
       )}

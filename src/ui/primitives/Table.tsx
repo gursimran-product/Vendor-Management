@@ -6,7 +6,7 @@ import { cn } from "../lib/cn";
 export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
     <div className="w-full overflow-x-auto">
-      <table className={cn("w-full border-collapse text-left text-sm font-[var(--font-body)]", className)} {...props} />
+      <table className={cn("w-full border-collapse text-left text-sm [font-family:var(--font-body)]", className)} {...props} />
     </div>
   );
 }

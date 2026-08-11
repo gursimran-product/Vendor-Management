@@ -41,7 +41,7 @@ export function FileDrop({ onFiles, accept, multiple, label, hint, className }: 
         onFiles(Array.from(event.dataTransfer.files));
       }}
     >
-      <p className="text-sm text-[var(--text)] font-[var(--font-body)]">{label}</p>
+      <p className="text-sm text-[var(--text)] [font-family:var(--font-body)]">{label}</p>
       {hint && <p className="text-xs text-[var(--text)] opacity-60">{hint}</p>}
       <input
         ref={inputRef}

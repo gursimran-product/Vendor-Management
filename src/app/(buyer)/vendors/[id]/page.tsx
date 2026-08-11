@@ -164,7 +164,7 @@ export default function VendorProfilePage() {
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
               <div className="mb-2.5 flex items-center gap-3">
-                <h1 className="font-[var(--font-display)] text-3xl font-black text-[var(--bg)]">{profile.name}</h1>
+                <h1 className="[font-family:var(--font-display)] text-3xl font-black text-[var(--bg)]">{profile.name}</h1>
                 {profile.verification?.status === "approved" && (
                   <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--success)] px-3 py-1 text-[11px] font-bold text-white">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -214,13 +214,13 @@ export default function VendorProfilePage() {
 
         {profile.aboutText && (
           <div className="mb-5 rounded-[20px] bg-[var(--surface)] p-7 shadow-[0_4px_16px_rgba(23,19,15,.05)]">
-            <div className="mb-2.5 font-[var(--font-display)] text-lg font-bold text-[var(--text)]">About</div>
+            <div className="mb-2.5 [font-family:var(--font-display)] text-lg font-bold text-[var(--text)]">About</div>
             <p className="text-sm leading-relaxed text-[var(--text)] opacity-75">{profile.aboutText}</p>
           </div>
         )}
 
         <div className="mb-5 rounded-[20px] bg-[var(--surface)] p-7 shadow-[0_4px_16px_rgba(23,19,15,.05)]">
-          <div className="mb-4.5 font-[var(--font-display)] text-lg font-bold text-[var(--text)]">Operational capabilities</div>
+          <div className="mb-4.5 [font-family:var(--font-display)] text-lg font-bold text-[var(--text)]">Operational capabilities</div>
           <div className="grid grid-cols-2 gap-4.5 sm:grid-cols-4">
             {[
               ["Monthly capacity", capacity],
@@ -238,7 +238,7 @@ export default function VendorProfilePage() {
 
         {photos.length > 0 && (
           <div className="mb-5 rounded-[20px] bg-[var(--surface)] p-7 shadow-[0_4px_16px_rgba(23,19,15,.05)]">
-            <div className="mb-4.5 font-[var(--font-display)] text-lg font-bold text-[var(--text)]">Client portfolio</div>
+            <div className="mb-4.5 [font-family:var(--font-display)] text-lg font-bold text-[var(--text)]">Client portfolio</div>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
               {photos.map((p) => (
                 <div key={p.id} className="aspect-square overflow-hidden rounded-[14px] bg-[var(--bg)]">

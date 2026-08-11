@@ -77,7 +77,7 @@ export default function DocumentsPage() {
       <div>
         <p className="text-sm text-[var(--text)] opacity-60">Step 2 of 2</p>
         <ProgressBar value={2} max={2} label="Onboarding progress: step 2 of 2" className="mt-2" />
-        <h1 className="mt-4 font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">Documents & financials</h1>
+        <h1 className="mt-4 [font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">Documents & financials</h1>
         <p className="mt-1 text-sm text-[var(--text)] opacity-70">Upload the documents required for your categories, then add your bank details.</p>
       </div>
 
@@ -103,7 +103,7 @@ export default function DocumentsPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 border-t border-[var(--hairline)] pt-6">
-        <h2 className="font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Bank details</h2>
+        <h2 className="[font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Bank details</h2>
         <Field label="Account holder name" htmlFor="bankAccountHolder" required>
           <Input id="bankAccountHolder" required value={bankAccountHolder} onChange={(e) => setBankAccountHolder(e.target.value)} />
         </Field>

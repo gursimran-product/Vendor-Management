@@ -100,7 +100,7 @@ export default function DocumentsPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
       <div className="flex items-baseline justify-between">
         <div>
-          <h1 className="font-[var(--font-heading)] text-2xl font-semibold text-[var(--text)]">Documents</h1>
+          <h1 className="[font-family:var(--font-display)] text-2xl font-semibold text-[var(--text)]">Documents</h1>
           <p className="mt-1 text-sm text-[var(--text)] opacity-65">
             Everything you&apos;ve submitted. Replace a file any time — it goes back to our verification team automatically.
           </p>
