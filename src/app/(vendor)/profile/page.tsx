@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Banner, Button, EmptyState, StatusChip } from "@/ui/primitives";
+import { Banner, Button, EmptyState, Field, Input, Select, Textarea, StatusChip } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 import type { StatusValue } from "@/ui/status-tone";
 
@@ -12,6 +12,14 @@ interface TrustComponent {
   max: number;
 }
 
+const QUANTITY_UNITS = [
+  { value: "pcs", label: "pcs" },
+  { value: "yds", label: "yds" },
+  { value: "units", label: "units" },
+  { value: "kg", label: "kg" },
+  { value: "sets", label: "sets" },
+];
+
 interface MyProfile {
   companyId: string;
   name: string;
@@ -19,6 +27,15 @@ interface MyProfile {
   state: string | null;
   categories: string[];
   publishedAt: string | null;
+  aboutText: string | null;
+  foundedYear: number | null;
+  employeeRangeLabel: string | null;
+  monthlyCapacityQty: number | null;
+  monthlyCapacityUnit: string | null;
+  moqQty: number | null;
+  moqUnit: string | null;
+  leadTimeMinDays: number | null;
+  leadTimeMaxDays: number | null;
   verification: { status: "in_review" | "approved" | "rejected"; submittedAt: string; decidedAt: string | null; checks: { documentType: string; label: string; status: string }[] } | null;
   trustScore: { total: number; components: TrustComponent[] };
   shareUrl: string | null;
@@ -38,14 +55,59 @@ export default function TrustProfilePage() {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const [aboutText, setAboutText] = useState("");
+  const [foundedYear, setFoundedYear] = useState("");
+  const [employeeRangeLabel, setEmployeeRangeLabel] = useState("");
+  const [monthlyCapacityQty, setMonthlyCapacityQty] = useState("");
+  const [monthlyCapacityUnit, setMonthlyCapacityUnit] = useState("pcs");
+  const [moqQty, setMoqQty] = useState("");
+  const [moqUnit, setMoqUnit] = useState("pcs");
+  const [leadTimeMinDays, setLeadTimeMinDays] = useState("");
+  const [leadTimeMaxDays, setLeadTimeMaxDays] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savedProfile, setSavedProfile] = useState(false);
+
   async function load() {
-    const res = await trpc.profile.myProfile.query();
-    setProfile(res as MyProfile);
+    const res = (await trpc.profile.myProfile.query()) as MyProfile;
+    setProfile(res);
+    setAboutText(res.aboutText ?? "");
+    setFoundedYear(res.foundedYear?.toString() ?? "");
+    setEmployeeRangeLabel(res.employeeRangeLabel ?? "");
+    setMonthlyCapacityQty(res.monthlyCapacityQty?.toString() ?? "");
+    setMonthlyCapacityUnit(res.monthlyCapacityUnit ?? "pcs");
+    setMoqQty(res.moqQty?.toString() ?? "");
+    setMoqUnit(res.moqUnit ?? "pcs");
+    setLeadTimeMinDays(res.leadTimeMinDays?.toString() ?? "");
+    setLeadTimeMaxDays(res.leadTimeMaxDays?.toString() ?? "");
   }
 
   useEffect(() => {
     load();
   }, []);
+
+  async function handleSaveOperationalProfile(event: React.FormEvent) {
+    event.preventDefault();
+    setSavingProfile(true);
+    setSavedProfile(false);
+    try {
+      await trpc.profile.updateOperationalProfile.mutate({
+        aboutText: aboutText.trim() || undefined,
+        foundedYear: foundedYear ? Number(foundedYear) : undefined,
+        employeeRangeLabel: employeeRangeLabel.trim() || undefined,
+        monthlyCapacityQty: monthlyCapacityQty ? Number(monthlyCapacityQty) : undefined,
+        monthlyCapacityUnit: monthlyCapacityQty ? (monthlyCapacityUnit as "pcs" | "yds" | "units" | "kg" | "sets") : undefined,
+        moqQty: moqQty ? Number(moqQty) : undefined,
+        moqUnit: moqQty ? (moqUnit as "pcs" | "yds" | "units" | "kg" | "sets") : undefined,
+        leadTimeMinDays: leadTimeMinDays ? Number(leadTimeMinDays) : undefined,
+        leadTimeMaxDays: leadTimeMaxDays ? Number(leadTimeMaxDays) : undefined,
+      });
+      await load();
+      setSavedProfile(true);
+      setTimeout(() => setSavedProfile(false), 2500);
+    } finally {
+      setSavingProfile(false);
+    }
+  }
 
   async function handleShare() {
     setBusy(true);
@@ -110,6 +172,57 @@ export default function TrustProfilePage() {
               Public link: <span className="font-mono">{profile.shareUrl}</span>
             </p>
           )}
+
+          <form onSubmit={handleSaveOperationalProfile} className="mt-6 flex flex-col gap-5 border-t border-[var(--hairline)] pt-5">
+            <div>
+              <h2 className="mb-2 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">About</h2>
+              <Textarea
+                aria-label="About your company"
+                rows={3}
+                maxLength={2000}
+                placeholder="What does your company make, and for whom?"
+                value={aboutText}
+                onChange={(e) => setAboutText(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <h2 className="mb-3 font-[var(--font-heading)] text-lg font-semibold text-[var(--text)]">Operational capabilities</h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <Field label="Founded year" htmlFor="foundedYear">
+                  <Input id="foundedYear" type="number" min={1900} max={2100} value={foundedYear} onChange={(e) => setFoundedYear(e.target.value)} />
+                </Field>
+                <Field label="Employees" htmlFor="employeeRangeLabel">
+                  <Input id="employeeRangeLabel" placeholder="e.g. 120–250" value={employeeRangeLabel} onChange={(e) => setEmployeeRangeLabel(e.target.value)} />
+                </Field>
+                <Field label="Monthly capacity" htmlFor="monthlyCapacityQty">
+                  <div className="flex gap-1.5">
+                    <Input id="monthlyCapacityQty" type="number" min={1} value={monthlyCapacityQty} onChange={(e) => setMonthlyCapacityQty(e.target.value)} />
+                    <Select id="monthlyCapacityUnit" value={monthlyCapacityUnit} onValueChange={setMonthlyCapacityUnit} options={QUANTITY_UNITS} />
+                  </div>
+                </Field>
+                <Field label="Min. order qty" htmlFor="moqQty">
+                  <div className="flex gap-1.5">
+                    <Input id="moqQty" type="number" min={1} value={moqQty} onChange={(e) => setMoqQty(e.target.value)} />
+                    <Select id="moqUnit" value={moqUnit} onValueChange={setMoqUnit} options={QUANTITY_UNITS} />
+                  </div>
+                </Field>
+                <Field label="Lead time, min days" htmlFor="leadTimeMinDays">
+                  <Input id="leadTimeMinDays" type="number" min={1} value={leadTimeMinDays} onChange={(e) => setLeadTimeMinDays(e.target.value)} />
+                </Field>
+                <Field label="Lead time, max days" htmlFor="leadTimeMaxDays">
+                  <Input id="leadTimeMaxDays" type="number" min={1} value={leadTimeMaxDays} onChange={(e) => setLeadTimeMaxDays(e.target.value)} />
+                </Field>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Button type="submit" variant="secondary" size="sm" disabled={savingProfile}>
+                {savingProfile ? "Saving…" : "Save"}
+              </Button>
+              {savedProfile && <span className="text-xs text-[var(--text)] opacity-60">Saved — this is what buyers see on your profile.</span>}
+            </div>
+          </form>
 
           <div className="mt-6 border-t border-[var(--hairline)] pt-5">
             <div className="mb-3 flex items-center justify-between">
