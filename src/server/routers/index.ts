@@ -3,6 +3,8 @@ import { clientEnv } from "@/env";
 import { authRouter } from "./marketplace";
 import { demoRouter } from "./demo";
 import { uploadsRouter } from "./uploads";
+import { onboardingRouter } from "./onboarding";
+import { buyerRouter } from "./buyer";
 
 // FR-ADM-001 AC-D1 / ARCHITECTURE.md §17.0: Demo Control's router must
 // be entirely absent from a production build, not merely unreachable —
@@ -12,6 +14,8 @@ import { uploadsRouter } from "./uploads";
 export const appRouter = router({
   auth: authRouter,
   uploads: uploadsRouter,
+  onboarding: onboardingRouter,
+  buyer: buyerRouter,
   ...(clientEnv.NEXT_PUBLIC_DEMO_CONTROL === "1" ? { demo: demoRouter } : {}),
 });
 

@@ -10,3 +10,7 @@ export * from "./uploads";
 export * from "./rate-limit";
 export * from "./idempotency";
 export * from "./settings";
+export * from "./vendor-profiles";
+export * from "./documents";
+export * from "./verification";
+export * from "./relationships";

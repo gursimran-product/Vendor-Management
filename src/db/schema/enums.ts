@@ -87,3 +87,23 @@ export const documentTypeEnum = pgEnum("document_type", [
   "iso_9001",
   "other",
 ]);
+
+// Demo-light document lifecycle: one row per (company, documentType), no
+// versioning (ERD.md §3.5's superseded-by chain is Phase-1-full scope,
+// deferred for the MVP session — see PROGRESS.md).
+export const documentStatusEnum = pgEnum("document_status", ["missing", "uploaded"]);
+
+// Demo-minimum verification case, standing in for the full FR-VER-008
+// state machine (T-2.1) — Phase 2 scope. `in_review` covers both
+// `new_submission` and `manual_review` for this build.
+export const verificationCaseStatusEnum = pgEnum("verification_case_status", [
+  "in_review",
+  "approved",
+  "rejected",
+]);
+
+export const verificationCheckStatusEnum = pgEnum("verification_check_status", [
+  "pending",
+  "verified",
+  "failed",
+]);

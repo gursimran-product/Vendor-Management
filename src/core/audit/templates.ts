@@ -19,6 +19,15 @@ export const AUDIT_TEMPLATES = {
   // refusal itself is a security event, not just a thrown error.
   "security.signing_denied": (ctx: { bucket: string; accountType: string; storageKey: string }) =>
     `Refused to sign a ${ctx.bucket} URL for a ${ctx.accountType} actor (key: ${ctx.storageKey})`,
+  "auth.signup": (ctx: { actorLabel: string; intendedRole: string }) =>
+    `${ctx.actorLabel} created an account as a ${ctx.intendedRole}`,
+  "onboarding.company_created": (ctx: { companyName: string; accountType: string }) =>
+    `${ctx.companyName} was created as a ${ctx.accountType} company`,
+  "onboarding.submitted": (ctx: { companyName: string; requiredCheckCount: number }) =>
+    `${ctx.companyName} submitted for verification (${ctx.requiredCheckCount} checks)`,
+  "verification.approved": (ctx: { companyName: string }) => `${ctx.companyName} was approved and published`,
+  "verification.rejected": (ctx: { companyName: string; reason: string }) =>
+    `${ctx.companyName} was rejected: ${ctx.reason}`,
 } satisfies Record<string, (ctx: never) => string>;
 
 export function composeSummary<T extends AuditEventType>(
