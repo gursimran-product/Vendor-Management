@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Button, StatusChip, EmptyState } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 import { CATEGORY_LABEL } from "@/core/vendor-categories";
@@ -32,6 +32,7 @@ const CASE_STATUS_LABEL: Record<string, string> = { in_review: "Under review", a
 // Phase-1-full/Phase-3-full scope, not built this session.
 export default function VendorProfilePage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const [profile, setProfile] = useState<VendorProfile | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
 
@@ -64,6 +65,16 @@ export default function VendorProfilePage() {
     try {
       await trpc.buyer.startManagedRelationship.mutate({ companyId: params.id });
       await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function message() {
+    setBusy(true);
+    try {
+      const { threadId } = await trpc.messaging.startThread.mutate({ vendorCompanyId: params.id });
+      router.push(`/messages?thread=${threadId}`);
     } finally {
       setBusy(false);
     }
@@ -102,6 +113,11 @@ export default function VendorProfilePage() {
         <Button variant={profile.isManaged ? "primary" : "secondary"} disabled={busy || profile.isManaged} onClick={startManaged}>
           {profile.isManaged ? "Working with this vendor" : "Start working with"}
         </Button>
+        {profile.isManaged && (
+          <Button variant="secondary" disabled={busy} onClick={message}>
+            Message
+          </Button>
+        )}
       </div>
 
       {profile.verification && (

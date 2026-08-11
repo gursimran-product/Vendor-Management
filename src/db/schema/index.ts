@@ -14,3 +14,4 @@ export * from "./vendor-profiles";
 export * from "./documents";
 export * from "./verification";
 export * from "./relationships";
+export * from "./messaging";

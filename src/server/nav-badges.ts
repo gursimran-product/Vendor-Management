@@ -1,19 +1,39 @@
+import { eq, and, or, ne, isNull } from "drizzle-orm";
+import { db } from "@/db/client";
+import { messages, threads, verificationCases } from "@/db/schema";
+
 // ERD-CROSSCUTTING.md §6.2 / IMPLEMENTATION_PLAN.md T-0.10: "Badge
 // counts: unread messages and re-upload-needed only — there is no
-// notification badge in v3.0." Neither data source exists yet
-// (messaging is T-4.1, the documents/verification_checks tables are
-// T-1.12/T-2.13) — stubbed to zero rather than wired to nothing, same
-// pattern as T-0.7's rate-limit/idempotency pass-through middleware:
-// the shell's *position* for a badge exists now, so those tasks are
-// additive later, not a rewire of the nav components.
+// notification badge in v3.0." Originally stubbed to zero (Phase 0 had
+// neither table); now wired for real now that messaging (T-4.1) and
+// verification (T-2.x-lite) both exist.
 export interface NavBadgeCounts {
   unreadMessages: number;
   reuploadNeeded: number;
 }
 
-// userId is kept in the signature (unused for now) so callers don't
-// need updating when T-4.1/T-2.13 wire this to a real per-user query.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export async function getNavBadgeCounts(userId: string | null): Promise<NavBadgeCounts> {
-  return { unreadMessages: 0, reuploadNeeded: 0 };
+export async function getNavBadgeCounts(companyId: string | null): Promise<NavBadgeCounts> {
+  if (!companyId) return { unreadMessages: 0, reuploadNeeded: 0 };
+
+  const unread = await db
+    .select({ id: messages.id })
+    .from(messages)
+    .innerJoin(threads, eq(threads.id, messages.threadId))
+    .where(
+      and(
+        or(eq(threads.buyerCompanyId, companyId), eq(threads.vendorCompanyId, companyId)),
+        ne(messages.senderCompanyId, companyId),
+        isNull(messages.readAt),
+      ),
+    );
+
+  // Demo-light stand-in for T-2.13's awaiting_reupload + failed count:
+  // a rejected case is exactly the "something needs your attention"
+  // state this build has.
+  const rejected = await db
+    .select({ id: verificationCases.id })
+    .from(verificationCases)
+    .where(and(eq(verificationCases.companyId, companyId), eq(verificationCases.status, "rejected")));
+
+  return { unreadMessages: unread.length, reuploadNeeded: rejected.length };
 }

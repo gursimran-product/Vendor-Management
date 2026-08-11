@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 // See (vendor)/layout.tsx's comment — same pattern, editorial theme.
 export default async function BuyerLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  const badges = await getNavBadgeCounts(session?.user.id ?? null);
+  const badges = await getNavBadgeCounts(session?.user.companyId ?? null);
 
   return (
     <html lang="en" data-theme="editorial">

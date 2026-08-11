@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 // the other, so there is nothing for a component to branch on.
 export default async function VendorLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  const badges = await getNavBadgeCounts(session?.user.id ?? null);
+  const badges = await getNavBadgeCounts(session?.user.companyId ?? null);
 
   return (
     <html lang="en" data-theme="industry">
