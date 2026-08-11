@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Banner, Button, Field, FileDrop, Input, Select } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 
@@ -31,8 +31,10 @@ export default function PortfolioPage() {
   const [history, setHistory] = useState<WorkHistoryRow[] | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadingCatalogue, setUploadingCatalogue] = useState(false);
+  const [replacingItemId, setReplacingItemId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  const replaceInputRef = useRef<HTMLInputElement>(null);
 
   const [linkLabel, setLinkLabel] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
@@ -86,6 +88,41 @@ export default function PortfolioPage() {
     } finally {
       if (kind === "photo") setUploadingPhoto(false);
       else setUploadingCatalogue(false);
+    }
+  }
+
+  function startReplace(itemId: string) {
+    setReplacingItemId(itemId);
+    replaceInputRef.current?.click();
+  }
+
+  async function handleReplaceFileChosen(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    const itemId = replacingItemId;
+    event.target.value = "";
+    if (!file || !itemId) return;
+    setError(null);
+    setUploadingCatalogue(true);
+    try {
+      const intent = await trpc.uploads.intentPortfolio.mutate({
+        fileName: file.name,
+        mimeType: file.type || "application/octet-stream",
+        byteSize: file.size,
+      });
+      const putRes = await fetch(intent.uploadUrl, {
+        method: "PUT",
+        headers: { "content-type": file.type || "application/octet-stream" },
+        body: file,
+      });
+      if (!putRes.ok) throw new Error("Upload failed. Please try again.");
+      await trpc.uploads.complete.mutate({ uploadId: intent.uploadId });
+      await trpc.profile.replacePortfolioUpload.mutate({ itemId, uploadId: intent.uploadId });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Replace failed. Please try again.");
+    } finally {
+      setUploadingCatalogue(false);
+      setReplacingItemId(null);
     }
   }
 
@@ -175,18 +212,29 @@ export default function PortfolioPage() {
       <section className="border-t border-[var(--hairline)] pt-6">
         <h2 className="mb-1 [font-family:var(--font-display)] text-lg font-semibold text-[var(--text)]">Catalogue files</h2>
         <p className="mb-3 text-xs text-[var(--text)] opacity-55">PDF lookbooks or product catalogues buyers can download from your profile.</p>
+        <input ref={replaceInputRef} type="file" accept="application/pdf" className="sr-only" onChange={handleReplaceFileChosen} />
         <div className="flex flex-col">
           {catalogues.map((c) => (
-            <div key={c.id} className="flex items-center justify-between border-b border-[var(--hairline)] py-3 last:border-b-0">
-              <span className="text-sm font-medium text-[var(--text)]">{c.label}</span>
-              <button type="button" onClick={() => removeItem(c.id)} className="text-sm font-medium text-[var(--accent)]">
-                Remove
-              </button>
+            <div key={c.id} className="flex items-center justify-between gap-3 border-b border-[var(--hairline)] py-3 last:border-b-0">
+              <span className="min-w-0 truncate text-sm font-medium text-[var(--text)]">{c.label}</span>
+              <div className="flex shrink-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => startReplace(c.id)}
+                  disabled={uploadingCatalogue && replacingItemId === c.id}
+                  className="text-sm font-medium text-[var(--accent)]"
+                >
+                  {uploadingCatalogue && replacingItemId === c.id ? "Uploading…" : "Replace"}
+                </button>
+                <button type="button" onClick={() => removeItem(c.id)} className="text-sm text-[var(--text)] opacity-50">
+                  Remove
+                </button>
+              </div>
             </div>
           ))}
         </div>
         <FileDrop
-          label={uploadingCatalogue ? "Uploading…" : "Upload a catalogue (PDF, up to 25MB)"}
+          label={uploadingCatalogue && !replacingItemId ? "Uploading…" : "Upload a catalogue (PDF, up to 25MB)"}
           accept="application/pdf"
           className="mt-2"
           onFiles={(files) => files[0] && handleFileUpload("catalogue", files[0])}

@@ -155,6 +155,26 @@ export const profileRouter = router({
       return row;
     }),
 
+  // V7's per-catalogue-file "Replace" — updates the existing row's
+  // uploadId/label in place rather than remove+add, so the item keeps
+  // its id and position in the list instead of jumping to the end.
+  replacePortfolioUpload: procedure
+    .meta({ policy: "vendor:editPortfolio" })
+    .input(z.object({ itemId: z.uuid(), uploadId: z.uuid(), label: z.string().max(200).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const [upload] = await db.select().from(uploads).where(eq(uploads.id, input.uploadId)).limit(1);
+      if (!upload || upload.companyId !== ctx.companyId || upload.status !== "completed" || upload.bucket !== "portfolio") {
+        throwDomainError("FORBIDDEN", "This upload was not completed by your company.");
+      }
+      const [row] = await db
+        .update(portfolioItems)
+        .set({ uploadId: input.uploadId, label: input.label ?? upload.originalFilename })
+        .where(and(eq(portfolioItems.id, input.itemId), eq(portfolioItems.companyId, ctx.companyId!)))
+        .returning();
+      if (!row) throwDomainError("NOT_FOUND", "Portfolio item not found.");
+      return row;
+    }),
+
   addPortfolioLink: procedure
     .meta({ policy: "vendor:editPortfolio" })
     .input(z.object({ label: z.string().min(1).max(120), url: z.url() }))
