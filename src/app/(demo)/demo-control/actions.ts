@@ -40,3 +40,9 @@ export async function rejectCase(caseId: string, reason: string): Promise<void> 
   await demoControl.rejectCase(caseId, reason);
   revalidatePath("/demo-control");
 }
+
+export async function decideDispute(disputeId: string, outcome: string, reasoning: string): Promise<void> {
+  await requireAuth();
+  await demoControl.decideDispute(disputeId, outcome as "buyer_favour" | "vendor_favour" | "partial" | "no_action", reasoning);
+  revalidatePath("/demo-control");
+}

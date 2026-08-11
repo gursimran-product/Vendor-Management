@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { serverEnv } from "@/env";
-import { listCases } from "@/server/demo-control";
-import { authenticate, approveCase, rejectCase } from "./actions";
+import { listCases, listDisputes } from "@/server/demo-control";
+import { authenticate, approveCase, rejectCase, decideDispute } from "./actions";
 import { DEMO_AUTH_COOKIE } from "./constants";
 
 async function isAuthed(): Promise<boolean> {
@@ -17,6 +17,11 @@ async function rejectAction(formData: FormData) {
 async function approveAction(formData: FormData) {
   "use server";
   await approveCase(String(formData.get("caseId")));
+}
+
+async function decideDisputeAction(formData: FormData) {
+  "use server";
+  await decideDispute(String(formData.get("disputeId")), String(formData.get("outcome")), String(formData.get("reasoning")));
 }
 
 // T-2.5, demo-minimum: overview + decisions only, no tabs/search/mobile
@@ -39,6 +44,7 @@ export default async function DemoControlPage() {
   }
 
   const cases = await listCases();
+  const openDisputes = await listDisputes();
 
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
@@ -104,6 +110,60 @@ export default async function DemoControlPage() {
             <tr>
               <td colSpan={4} style={{ padding: 8 }}>
                 No verification cases yet.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      <h2 style={{ marginTop: 40 }}>Open disputes</h2>
+      <p>
+        Both parties&apos; text side by side — this is what makes the asymmetric-visibility rule (buyer never sees the vendor&apos;s response
+        pre-resolution) demonstrable.
+      </p>
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12 }}>
+        <thead>
+          <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
+            <th style={{ padding: 8 }}>Order</th>
+            <th style={{ padding: 8 }}>Buyer&apos;s claim</th>
+            <th style={{ padding: 8 }}>Vendor&apos;s response</th>
+            <th style={{ padding: 8 }}>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {openDisputes.map((d) => (
+            <tr key={d.id} style={{ borderBottom: "1px solid #eee", verticalAlign: "top" }}>
+              <td style={{ padding: 8 }}>
+                {d.orderReference}
+                <br />
+                <small>
+                  {d.buyerName} vs {d.vendorName}
+                </small>
+              </td>
+              <td style={{ padding: 8, maxWidth: 260 }}>{d.description}</td>
+              <td style={{ padding: 8, maxWidth: 260 }}>{d.response}</td>
+              <td style={{ padding: 8 }}>
+                <form action={decideDisputeAction} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <input type="hidden" name="disputeId" value={d.id} />
+                  <select name="outcome" required defaultValue="">
+                    <option value="" disabled>
+                      Outcome…
+                    </option>
+                    <option value="buyer_favour">Buyer favour</option>
+                    <option value="vendor_favour">Vendor favour</option>
+                    <option value="partial">Partial</option>
+                    <option value="no_action">No action</option>
+                  </select>
+                  <textarea name="reasoning" placeholder="Reasoning (10–1000 chars)" rows={2} style={{ width: "100%" }} required minLength={10} maxLength={1000} />
+                  <button type="submit">Decide</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+          {openDisputes.length === 0 && (
+            <tr>
+              <td colSpan={4} style={{ padding: 8 }}>
+                No disputes awaiting a decision.
               </td>
             </tr>
           )}

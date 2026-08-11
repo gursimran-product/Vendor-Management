@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { Button, StatusChip, EmptyState } from "@/ui/primitives";
 import { trpc } from "@/ui/lib/trpc-client";
 import { CATEGORY_LABEL } from "@/core/vendor-categories";
@@ -116,6 +117,11 @@ export default function VendorProfilePage() {
         {profile.isManaged && (
           <Button variant="secondary" disabled={busy} onClick={message}>
             Message
+          </Button>
+        )}
+        {profile.isManaged && (
+          <Button variant="secondary" asChild>
+            <Link href={`/disputes?vendor=${profile.companyId}`}>Raise a dispute</Link>
           </Button>
         )}
       </div>

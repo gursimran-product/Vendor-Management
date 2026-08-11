@@ -5,7 +5,7 @@
 export interface NavItem {
   href: string;
   label: string;
-  badge?: "unreadMessages" | "reuploadNeeded";
+  badge?: "unreadMessages" | "reuploadNeeded" | "disputeActionNeeded";
 }
 
 export const VENDOR_NAV_ITEMS: NavItem[] = [
@@ -14,6 +14,7 @@ export const VENDOR_NAV_ITEMS: NavItem[] = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/documents", label: "Documents" },
   { href: "/messages", label: "Messages", badge: "unreadMessages" },
+  { href: "/disputes", label: "Disputes", badge: "disputeActionNeeded" },
   { href: "/settings", label: "Settings" },
 ];
 

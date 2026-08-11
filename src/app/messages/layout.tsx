@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fontVariables } from "@/ui/fonts";
-import { VendorSidebar } from "@/ui/nav/VendorSidebar";
-import { BuyerTopNav } from "@/ui/nav/BuyerTopNav";
-import { DemoBanner } from "@/ui/DemoBanner";
+import { AccountAwareShell } from "@/ui/AccountAwareShell";
 import { getNavBadgeCounts } from "@/server/nav-badges";
 import { getAccountType } from "@/server/account-type";
 import { auth } from "@/auth/marketplace";
@@ -16,11 +14,12 @@ export const metadata: Metadata = { title: "TrustBridge — Messages" };
 // live as two pages under (vendor) and (buyer), since route groups
 // don't add a path segment and Next.js refuses two page trees at one
 // URL (hit live: "You cannot have two parallel pages that resolve to
-// the same path"). This is the one route in the app whose root layout
-// picks its theme from session.accountType instead of being fixed per
-// route group — still "set once, before any component renders", just
-// parameterized by session rather than hardcoded, so it doesn't reopen
-// Docs/CLAUDE.md §3.7's "no component branches on theme" rule.
+// the same path"). This is one of two routes (with /disputes) whose
+// root layout picks its theme from session.accountType instead of
+// being fixed per route group — still "set once, before any component
+// renders", just parameterized by session rather than hardcoded, so it
+// doesn't reopen Docs/CLAUDE.md §3.7's "no component branches on
+// theme" rule.
 export default async function MessagesLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user.companyId || !session.user.role) notFound();
@@ -32,18 +31,9 @@ export default async function MessagesLayout({ children }: { children: React.Rea
   return (
     <html lang="en" data-theme={theme}>
       <body className={`${fontVariables} antialiased`}>
-        <DemoBanner />
-        {theme === "industry" ? (
-          <>
-            <VendorSidebar badges={badges} />
-            <main className="pb-16 md:pb-0 md:pl-[216px]">{children}</main>
-          </>
-        ) : (
-          <>
-            <BuyerTopNav badges={badges} />
-            <main>{children}</main>
-          </>
-        )}
+        <AccountAwareShell theme={theme} badges={badges}>
+          {children}
+        </AccountAwareShell>
       </body>
     </html>
   );

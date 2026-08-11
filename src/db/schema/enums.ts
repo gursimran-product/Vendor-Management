@@ -107,3 +107,16 @@ export const verificationCheckStatusEnum = pgEnum("verification_check_status", [
   "verified",
   "failed",
 ]);
+
+// Demo-minimum dispute lifecycle, standing in for the full ERD.md §6.3
+// state machine + dispute_events visible_to_buyer/visible_to_vendor
+// event log (T-5.1) — here, asymmetric visibility is just "which
+// columns a query selects", not per-event flags.
+export const disputeStatusEnum = pgEnum("dispute_status", [
+  "awaiting_vendor_response",
+  "ready_for_decision",
+  "resolved",
+  "withdrawn",
+]);
+
+export const disputeOutcomeEnum = pgEnum("dispute_outcome", ["buyer_favour", "vendor_favour", "partial", "no_action"]);

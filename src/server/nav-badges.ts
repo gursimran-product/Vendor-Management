@@ -1,19 +1,22 @@
 import { eq, and, or, ne, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { messages, threads, verificationCases } from "@/db/schema";
+import { messages, threads, verificationCases, disputes } from "@/db/schema";
 
 // ERD-CROSSCUTTING.md §6.2 / IMPLEMENTATION_PLAN.md T-0.10: "Badge
 // counts: unread messages and re-upload-needed only — there is no
 // notification badge in v3.0." Originally stubbed to zero (Phase 0 had
-// neither table); now wired for real now that messaging (T-4.1) and
-// verification (T-2.x-lite) both exist.
+// neither table); wired for real as each feature landed (messaging,
+// verification, disputes). `disputeActionNeeded` extends the original
+// two-badge set — a vendor with an unanswered dispute needs to see that
+// as urgently as a re-upload.
 export interface NavBadgeCounts {
   unreadMessages: number;
   reuploadNeeded: number;
+  disputeActionNeeded: number;
 }
 
 export async function getNavBadgeCounts(companyId: string | null): Promise<NavBadgeCounts> {
-  if (!companyId) return { unreadMessages: 0, reuploadNeeded: 0 };
+  if (!companyId) return { unreadMessages: 0, reuploadNeeded: 0, disputeActionNeeded: 0 };
 
   const unread = await db
     .select({ id: messages.id })
@@ -35,5 +38,10 @@ export async function getNavBadgeCounts(companyId: string | null): Promise<NavBa
     .from(verificationCases)
     .where(and(eq(verificationCases.companyId, companyId), eq(verificationCases.status, "rejected")));
 
-  return { unreadMessages: unread.length, reuploadNeeded: rejected.length };
+  const awaitingResponse = await db
+    .select({ id: disputes.id })
+    .from(disputes)
+    .where(and(eq(disputes.vendorCompanyId, companyId), eq(disputes.status, "awaiting_vendor_response")));
+
+  return { unreadMessages: unread.length, reuploadNeeded: rejected.length, disputeActionNeeded: awaitingResponse.length };
 }

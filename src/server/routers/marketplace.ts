@@ -31,6 +31,7 @@ export const authRouter = router({
     companyId: ctx.companyId,
     role: ctx.role,
     email: ctx.email,
+    accountType: ctx.accountType,
   })),
 
   signup: procedure

@@ -28,6 +28,8 @@ export const AUDIT_TEMPLATES = {
   "verification.approved": (ctx: { companyName: string }) => `${ctx.companyName} was approved and published`,
   "verification.rejected": (ctx: { companyName: string; reason: string }) =>
     `${ctx.companyName} was rejected: ${ctx.reason}`,
+  "dispute.decided": (ctx: { orderReference: string; outcome: string }) =>
+    `Dispute for order ${ctx.orderReference} decided: ${ctx.outcome}`,
 } satisfies Record<string, (ctx: never) => string>;
 
 export function composeSummary<T extends AuditEventType>(

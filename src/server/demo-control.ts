@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { writeAudit } from "@/db/audit";
-import { verificationCases, verificationChecks, vendorProfiles, companies } from "@/db/schema";
+import { verificationCases, verificationChecks, vendorProfiles, companies, disputes } from "@/db/schema";
 
 // Demo Control's data access lives here (src/server), not inline in
 // src/app/(demo) — the ESLint boundary rule ("src/app must not import
@@ -100,6 +100,57 @@ export async function rejectCase(caseId: string, reason: string): Promise<void> 
         context: { companyName: company.name, reason: trimmed },
         subjectType: "verification_case",
         subjectId: caseId,
+      },
+      tx,
+    );
+  });
+}
+
+export async function listDisputes() {
+  const rows = await db.select().from(disputes).where(eq(disputes.status, "ready_for_decision"));
+  const withNames = [];
+  for (const d of rows) {
+    const [buyer] = await db.select({ name: companies.name }).from(companies).where(eq(companies.id, d.buyerCompanyId)).limit(1);
+    const [vendor] = await db.select({ name: companies.name }).from(companies).where(eq(companies.id, d.vendorCompanyId)).limit(1);
+    withNames.push({ ...d, buyerName: buyer?.name ?? "Unknown", vendorName: vendor?.name ?? "Unknown" });
+  }
+  return withNames;
+}
+
+// T-5.6, demo-minimum: both parties' text side by side is what makes
+// the asymmetric-visibility rule demonstrable — the buyer's payload
+// hides `response` until exactly this call flips status to `resolved`.
+// Reasoning is required by this function, not only by the UI (T-5.6
+// DoD: "empty reasoning refused by the procedure, not only the form").
+export async function decideDispute(
+  disputeId: string,
+  outcome: "buyer_favour" | "vendor_favour" | "partial" | "no_action",
+  reasoning: string,
+): Promise<void> {
+  const trimmed = reasoning.trim();
+  if (trimmed.length < 10 || trimmed.length > 1000) {
+    throw new Error("Reasoning must be 10-1000 characters.");
+  }
+
+  const [dispute] = await db.select().from(disputes).where(eq(disputes.id, disputeId)).limit(1);
+  if (!dispute) throw new Error("Dispute not found.");
+  if (dispute.status !== "ready_for_decision") throw new Error("This dispute is not awaiting a decision.");
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(disputes)
+      .set({ status: "resolved", outcome, reasoning: trimmed, decidedByActorType: "demo_control", decidedAt: new Date() })
+      .where(eq(disputes.id, disputeId));
+
+    await writeAudit(
+      {
+        actorType: "demo_control",
+        actorId: null,
+        actorLabel: "Demo Control",
+        eventType: "dispute.decided",
+        context: { orderReference: dispute.orderReference, outcome },
+        subjectType: "dispute",
+        subjectId: disputeId,
       },
       tx,
     );
